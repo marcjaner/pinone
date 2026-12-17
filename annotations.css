@@ -1,0 +1,273 @@
+.meta:has(#annotate) {
+  position: relative;
+}
+#annotate {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+#annotate:hover {
+  text-decoration: underline;
+}
+#annotate svg {
+  width: 16px;
+}
+.inking {
+  position: relative;
+  padding-bottom: 100px;
+}
+body:has(.inking) {
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y pinch-zoom;
+}
+body:has(.inking):not(:has(.ink-editor)) main:not(.ink-pan) {
+  touch-action: pinch-zoom;
+}
+.ink-target {
+  position: relative;
+}
+.ink-layer,
+.ink-preview {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  color: #414141;
+  stroke-width: 1.75;
+  mix-blend-mode: multiply;
+}
+svg.ink-layer {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+svg.ink-preview {
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+}
+.ink-layer g {
+  pointer-events: visiblePainted;
+}
+.ink-layer .wash {
+  stroke: none;
+  fill: #ffe175;
+  opacity: 0.72;
+}
+.ink-layer .current {
+  stroke-width: 2.2;
+}
+.ink-layer .current .wash {
+  opacity: 0.95;
+}
+.ink-bar:not([hidden]) {
+  display: flex;
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  max-width: calc(100% - 20px);
+  width: max-content;
+  z-index: 3;
+  border-radius: 8px;
+  padding: 4px;
+  background: white;
+  border: 1px solid var(--hairline);
+  box-shadow: 0 3px 14px #0000000e;
+  font:
+    400 16px/22px Source,
+    sans-serif;
+}
+.ink-bar button {
+  flex: 0 1 42px;
+  width: 42px;
+  height: 40px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.ink-bar button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.ink-bar button:enabled:hover {
+  background: #f4f4f4;
+}
+.ink-bar button[aria-pressed="true"] {
+  background: #ededed;
+  color: #222;
+}
+.ink-bar button[aria-label="Done"],
+.ink-bar button[aria-label="Note"] {
+  position: relative;
+  margin-left: 9px;
+}
+.ink-bar button:is([aria-label="Done"], [aria-label="Note"])::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -5px;
+  height: 22px;
+  border-left: 1px solid var(--hairline);
+}
+.ink-bar:focus-within {
+  border-color: #999;
+}
+.ink-bar span {
+  position: absolute;
+  bottom: 100%;
+  background: white;
+}
+.ink-note {
+  display: block;
+  margin: 12px 0 16px 23px;
+  max-width: calc(100% - 24px);
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #414141;
+  font:
+    400 15px/20px Source,
+    sans-serif;
+  text-decoration: none;
+}
+button.ink-note {
+  white-space: pre-wrap;
+}
+.rule + .ink-note {
+  margin-top: 8px;
+}
+.ink-target:is(h1, h3) + .ink-note {
+  margin-top: 0;
+}
+.ink-note + h2 {
+  margin-top: 24px;
+}
+.lesson-diagram + .ink-note {
+  margin: 12px 0 12px 23px;
+}
+@media print {
+  #annotate,
+  .ink-layer,
+  .ink-preview,
+  .ink-note,
+  .ink-bar:not([hidden]) {
+    display: none;
+  }
+}
+.ink-editor {
+  display: flex;
+  align-items: center;
+  width: min(390px, 100% - 24px);
+  border-bottom: 1px solid var(--hairline);
+  transform: none;
+  scroll-margin: 75px;
+}
+.ink-editor textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: min(10em, 35dvh);
+  resize: none;
+  color: inherit;
+  font: inherit;
+  background: white;
+  border: none;
+  outline: none;
+  padding: 5px 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ink-editor:focus-within {
+  border-color: var(--secondary);
+}
+.ink-editor button {
+  flex: none;
+  width: 40px;
+  height: 38px;
+}
+.ink-editor button:hover {
+  background: #f4f4f4;
+}
+.erasing {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='white' fill-opacity='.65' stroke='%23515151'/%3E%3C/svg%3E")
+      11 11,
+    crosshair;
+}
+
+.ink-pan {
+  cursor: auto;
+}
+@media (any-pointer: coarse) {
+  .ink-bar button {
+    flex-basis: 40px;
+  }
+}
+@media not all and (any-pointer: coarse) {
+  .ink-bar button[aria-label="Pan"] {
+    display: none;
+  }
+}
+
+.ink-note.ink-floating {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  width: max-content;
+  max-width: min(230px, 100vw - 20px);
+  padding: 2px 4px;
+  background: white;
+  border-radius: 3px;
+}
+.ink-editor.ink-floating {
+  width: min(140px, 100vw - 20px);
+  padding: 0;
+  border-radius: 0;
+}
+.ink-floating textarea {
+  padding: 3px 4px;
+  font-size: 14px;
+}
+.ink-floating button {
+  width: 28px;
+  height: 28px;
+}
+.ink-floating button svg {
+  width: 16px;
+}
+.ink-layer .connector {
+  stroke-width: 1.55;
+}
+@media (any-pointer: coarse) {
+  .ink-floating textarea {
+    font-size: 16px;
+  }
+  .ink-floating button {
+    width: 34px;
+    height: 34px;
+  }
+}
+.ink-note[hidden] {
+  display: none;
+}
+.erasing button.ink-note {
+  cursor: inherit;
+}
+.ink-erasing {
+  opacity: 0.15;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .erasing :is(.ink-layer g, button.ink-note) {
+    transition: opacity 90ms ease-out;
+  }
+}

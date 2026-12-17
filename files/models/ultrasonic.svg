@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Ultrasonic sensor with two mesh-covered transducers and a four-pin header</title>
+  <defs>
+    <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6">
+      <rect width="6" height="6" fill="#393939"/>
+      <path d="M1 0V6M0 1H6" stroke="#999" stroke-width="1.5"/>
+    </pattern>
+    <g id="can">
+      <path d="M-45 0a45 45 0 0 0 90 0L60-26H-30Z" fill="#999"/>
+      <circle cx="15" cy="-26" r="45" fill="#eee"/>
+      <circle cx="15" cy="-26" r="39" fill="url(#screen)"/>
+    </g>
+    <g id="pin"><path d="M-3 0H3V49H-3Z" fill="#ccc"/><circle r="5" fill="#eee"/></g>
+  </defs>
+  <g transform="translate(165 132) rotate(-9) skewX(5) scale(1 .94)" stroke="#444" stroke-width="2">
+    <rect x="-131" y="-54" width="262" height="120" rx="6" fill="#303030"/>
+    <rect x="-130" y="-60" width="262" height="120" rx="6" fill="#666"/>
+    <g fill="#fff">
+      <circle cx="-121" cy="-51" r="5"/><circle cx="123" cy="-51" r="5"/>
+      <circle cx="-121" cy="51" r="5"/><circle cx="123" cy="51" r="5"/>
+    </g>
+    <rect x="-38" y="51" width="76" height="24" rx="3" fill="#252525"/>
+    <use href="#pin" x="-27" y="53"/><use href="#pin" x="-9" y="53"/>
+    <use href="#pin" x="9" y="53"/><use href="#pin" x="27" y="53"/>
+    <rect x="-10" y="-7" width="30" height="14" rx="7" fill="#ccc"/>
+    <use href="#can" x="-76"/><use href="#can" x="76"/>
+  </g>
+</svg>

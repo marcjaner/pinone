@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Four-pin OLED with a monochrome pixel display</title>
+  <defs>
+    <circle id="mount" r="7" stroke="#bbb" stroke-width="3" fill="#fff"/>
+    <g id="pin"><circle r="7" fill="#ccc"/><path d="M-3 -3H3V3H-3Z" fill="#777"/></g>
+    <path id="trace" d="M0 0V22M8 0V22M16 0V22M24 0V22M32 0V22M40 0V22M48 0V22M56 0V22" stroke="#777" stroke-width="3"/>
+  </defs>
+  <g transform="translate(170 130) rotate(-11) skewX(6) scale(1 .9) translate(-107 -109)" stroke="#444" stroke-width="2" stroke-linejoin="round">
+    <rect width="214" height="218" rx="9" y="8" fill="#333"/>
+    <rect width="214" height="218" rx="9" fill="#636363"/>
+    <use href="#mount" x="13" y="14"/><use href="#mount" x="201" y="14"/>
+    <use href="#mount" x="13" y="204"/><use href="#mount" x="201" y="204"/>
+    <rect x="59" y="4" width="96" height="24" rx="3" fill="#333"/>
+    <use href="#pin" x="71" y="16"/><use href="#pin" x="95" y="16"/>
+    <use href="#pin" x="119" y="16"/><use href="#pin" x="143" y="16"/>
+    <rect x="75" y="182" width="64" height="22" fill="#ccc"/><use href="#trace" x="79" y="182"/>
+    <rect x="4" y="41" width="206" height="142" rx="4" fill="#353535"/>
+    <rect x="8" y="38" width="198" height="137" rx="4" fill="#1e1e1e"/>
+    <rect x="16" y="58" width="182" height="91" fill="#292929" stroke="none"/>
+    <path d="M30 115H56V85H82V115H108V85H134V115H160V85H183" stroke="white" fill="none" stroke-width="4" stroke-linejoin="miter"/>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+.DS_Store
+.netlify/
+dist/
+node_modules/
+.env*

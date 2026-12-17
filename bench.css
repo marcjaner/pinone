@@ -1,0 +1,127 @@
+.bench .reader {
+  padding-top: 0;
+}
+.library .bench .plate {
+  position: sticky;
+  top: 66px;
+}
+.bench .model {
+  margin-bottom: 8px;
+}
+.bench .stage {
+  height: clamp(312px, 39vw, 410px);
+}
+.bench .reader h2 {
+  margin-top: 24px;
+}
+.bench .reader h2:first-child {
+  margin-top: 2px;
+}
+.bench .reader svg:not(.note svg) {
+  max-width: 390px;
+  margin-bottom: 12px;
+}
+.bench-controls {
+  margin: 10px auto 0;
+  max-width: 390px;
+}
+.bench-controls label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bench-controls input {
+  min-width: 80px;
+  flex: 1;
+}
+.bench-controls input[type="text"] {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.bench-controls input[type="range"] {
+  height: 36px;
+}
+.bench-controls button {
+  padding: 6px 14px;
+  background: #f1f1f1;
+  border-radius: 5px;
+  margin: 2px;
+}
+.bench-controls button[aria-pressed="true"] {
+  color: white;
+  background: #505050;
+}
+.bench-controls button[aria-pressed="true"]:hover {
+  color: white;
+  background: #333;
+}
+.bench-figure,
+.bench-wiring {
+  margin: 20px auto;
+}
+.bench-figure [data-set] {
+  cursor: pointer;
+}
+.bench-pins details {
+  border-top: 1px solid var(--hairline);
+  margin: 0;
+  padding: 4px 0;
+}
+.bench-pins details p {
+  margin: 6px 0 12px 27px;
+}
+.bench-pins summary {
+  width: 100%;
+}
+.bench-link,
+.bench-next {
+  display: block;
+  text-decoration: none;
+  padding-block: 6px;
+}
+.bench .snippet {
+  margin: 12px 0 16px;
+}
+.bench .snippet pre {
+  font-size: 13px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.bench-lessons {
+  margin-top: 36px;
+}
+main > section.bench-lessons {
+  padding-bottom: 0;
+}
+@media (max-width: 760px), (max-height: 680px) {
+  .library .bench .plate {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .bench .stage {
+    height: 300px;
+  }
+  .bench .reader {
+    margin-top: 26px;
+  }
+}
+.bench-controls output {
+  min-width: 4em;
+  text-align: end;
+}
+.bench .model > img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  height: auto;
+}
+.bench .reader > h2:first-child {
+  margin-top: 0;
+}
+.bench .reader svg[role="img"] {
+  display: block;
+  margin-inline: auto;
+}

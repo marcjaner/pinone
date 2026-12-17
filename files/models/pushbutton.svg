@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Four-leg tactile pushbutton</title>
+  <defs>
+    <path id="leg" d="M0 0H35V41L31 52L35 63V83H24V64L20 52L24 40V13H0Z" fill="#ccc"/>
+    <g id="stud"><circle r="8" fill="#444"/><circle r="4" fill="#666"/></g>
+  </defs>
+  <g stroke="#424242" stroke-width="2.2" stroke-linejoin="round" transform="translate(7 0)">
+    <use href="#leg" transform="translate(181 84)"/>
+    <use href="#leg" transform="translate(105 112) scale(-1 1)"/>
+    <path d="M62 80L187 49L262 104V163L137 197L62 142Z" fill="#4a4a4a"/>
+    <path d="M137 137L262 104V163L137 197Z" fill="#303030"/>
+    <use href="#leg" transform="translate(145 163) scale(-1 1)"/>
+    <use href="#leg" transform="translate(249 136)"/>
+    <g transform="matrix(.95 -.25 .55 .42 62 77)">
+      <rect width="134" height="134" rx="9" y="12" fill="#999"/>
+      <rect width="134" height="134" rx="9" fill="#ddd"/>
+      <use href="#stud" x="16" y="16"/><use href="#stud" x="118" y="16"/>
+      <use href="#stud" x="16" y="118"/><use href="#stud" x="118" y="118"/>
+      <circle cx="67" cy="67" r="46" fill="#969696"/>
+    </g>
+    <path d="M122 52a40 21 0 0 1 80 0V88a40 21 0 0 1-80 0Z" fill="#353535"/>
+    <ellipse cx="162" cy="52" rx="40" ry="21" fill="#606060"/>
+    <path d="M128 54C125 33 175 28 193 46" stroke="#969696" fill="none"/>
+  </g>
+</svg>

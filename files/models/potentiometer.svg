@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Rotary potentiometer with three terminals and a pointer</title>
+  <defs>
+    <g id="terminal">
+      <path d="M-10 0H10V35H4V58H-4V35H-10Z" fill="#ccc"/>
+      <circle cy="23" r="5" fill="#fff"/>
+    </g>
+  </defs>
+  <g transform="rotate(-12 170 135)" stroke="#464646" stroke-width="2" stroke-linejoin="round">
+    <g transform="translate(161 187)">
+      <use href="#terminal" x="-48"/><use href="#terminal"/><use href="#terminal" x="48"/>
+    </g>
+    <rect x="95" y="152" width="132" height="47" rx="6" fill="#555"/>
+    <ellipse cx="159" cy="126" rx="87" ry="73" fill="#999"/>
+    <ellipse cx="168" cy="111" rx="87" ry="73" fill="#d9d9d9"/>
+    <ellipse cx="168" cy="111" rx="80" ry="66" fill="#eee" stroke="#aaa"/>
+    <path d="M109 146l10-6M98 120l8-1M102 91l8 3M123 67l5 6M226 146l-10-6M238 120l-8-1M234 91l-8 3M213 67l-5 6" stroke-width="3"/>
+    <path d="M118 103A51 44 0 1 1 220 103L233 73H131Z" fill="#444"/>
+    <path d="M118 103A51 44 0 0 0 220 103L233 73A51 44 0 0 1 131 73Z" fill="#333"/>
+    <path d="M124 119l13-30m-5 41 13-30m-2 38 13-30m-1 35 13-30m0 33 13-30m1 28 13-30m0 26 13-30m0 21 13-30" stroke="#666" stroke-width="4"/>
+    <ellipse cx="182" cy="73" rx="51" ry="44" fill="#555"/>
+    <ellipse cx="182" cy="73" rx="46" ry="39" fill="none" stroke="#999"/>
+    <path d="M190 61L207 37" stroke="#fff" stroke-width="6"/>
+  </g>
+</svg>

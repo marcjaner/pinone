@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Uno R3 with USB socket, pin headers and a removable controller chip</title>
+  <defs>
+    <path id="board" d="M5 0H239L250 11V45L257 52V179L247 189H5Q0 189 0 184V5Q0 0 5 0Z"/>
+    <path id="pins" d="M0 0H112" stroke="#d7d7d7" stroke-width="8" stroke-dasharray="4 4"/>
+    <g id="cap"><circle cy="4" r="10" fill="#333"/><circle r="10" fill="#ddd"/><path d="M-6 0H6"/></g>
+  </defs>
+  <g transform="translate(173 134) rotate(-11) skewX(6) scale(1 .9) translate(-128 -94)" stroke="#414141" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#board" y="7" fill="#333"/><use href="#board" fill="#747474"/>
+    <g fill="#fff" stroke="#ccc" stroke-width="3">
+      <circle cx="48" cy="10" r="5"/><circle cx="52" cy="178" r="5"/>
+      <circle cx="242" cy="26" r="5"/><circle cx="242" cy="147" r="5"/>
+    </g>
+    <path d="M76 22H156M172 22H235M96 165H172M187 165H238" stroke="#d6d6d6"/>
+    <path d="M64 10H164M170 10H250M91 177H171M182 177H242" stroke="#222" stroke-width="13"/>
+    <path d="M66 8H164M172 8H250M93 175H171M184 175H242" stroke="#aaa" stroke-width="4" stroke-dasharray="6 4"/>
+    <rect x="-12" y="32" width="57" height="48" rx="3" fill="#999"/>
+    <rect x="-12" y="25" width="57" height="43" rx="3" fill="#ddd"/>
+    <path d="M-4 35h18M-4 57h18" stroke-width="4"/>
+    <rect x="12" y="4" width="21" height="17" rx="2" fill="#ddd"/><circle cx="22" cy="12" r="6" fill="#444"/>
+    <rect x="-5" y="139" width="47" height="38" rx="6" fill="#262626"/>
+    <path d="M0 147h40" stroke="#777" stroke-width="4"/>
+    <use href="#cap" x="56" y="133"/><use href="#cap" x="79" y="133"/>
+    <path d="M81 42l21 21-21 21-21-21Z" fill="#282828"/>
+    <rect x="63" y="91" width="35" height="11" rx="5" fill="#ddd"/>
+    <path d="M110 33h14m-14 10h14m-14 10h14" stroke="#ddd" stroke-width="5"/>
+    <path d="M141 66c17-41 47 39 68 0s-16-37-34-12-47 25-34 12Z" fill="none" stroke="#eee" stroke-width="4"/>
+    <use href="#pins" x="103" y="104"/><use href="#pins" x="103" y="140"/>
+    <rect x="98" y="108" width="119" height="28" rx="3" fill="#222"/>
+    <circle cx="108" cy="116" r="3" fill="#999"/>
+    <path d="M228 108h14m-14 9h14m-14 9h14" stroke="#ddd" stroke-width="5" stroke-dasharray="5 4"/>
+  </g>
+</svg>

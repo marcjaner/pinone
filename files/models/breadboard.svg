@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Half-size breadboard with five-hole strips separated by a center gap</title>
+  <defs>
+    <path id="rows" d="M0 0h35M40 0h35M80 0h35M120 0h35M160 0h35M200 0h35" stroke="#505050" stroke-width="3.5" stroke-dasharray="3 5"/>
+    <path id="rail" d="M0 0h35M48 0h35M96 0h35M144 0h35M192 0h35" stroke="#505050" stroke-width="3.5" stroke-dasharray="3 5"/>
+  </defs>
+  <g transform="translate(170 129) rotate(-12) skewX(7) scale(1 .9) translate(-130 -84)" stroke="#505050" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M0 0H260V168L255 181H-5V13Z" fill="#aaa"/>
+    <path d="M-5 181 0 168H260" fill="none"/>
+    <rect width="260" height="168" rx="3" fill="#f3f3f3"/>
+    <path d="M0 30H260M0 138H260" stroke="#aaa"/>
+    <path d="M0 78H260V90H0Z" fill="#d2d2d2" stroke="#999"/>
+    <path d="M11 5H249M11 25H249M11 143H249M11 163H249" stroke="#888" stroke-width="1.5"/>
+    <use href="#rail" x="16.5" y="11"/>
+    <use href="#rail" x="16.5" y="19"/>
+    <use href="#rail" x="16.5" y="149"/>
+    <use href="#rail" x="16.5" y="157"/>
+    <use href="#rows" x="12.5" y="38"/>
+    <use href="#rows" x="12.5" y="46"/>
+    <use href="#rows" x="12.5" y="54"/>
+    <use href="#rows" x="12.5" y="62"/>
+    <use href="#rows" x="12.5" y="70"/>
+    <use href="#rows" x="12.5" y="98"/>
+    <use href="#rows" x="12.5" y="106"/>
+    <use href="#rows" x="12.5" y="114"/>
+    <use href="#rows" x="12.5" y="122"/>
+    <use href="#rows" x="12.5" y="130"/>
+  </g>
+</svg>

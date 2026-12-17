@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+  <title>Micro servo with a movable horn, mounting tabs and three-wire cable</title>
+  <g stroke="#414141" stroke-width="2" stroke-linejoin="round">
+    <g fill="none" stroke-width="4">
+      <path d="M114 177C10 126 36 249 216 234"/>
+      <path d="M114 183C20 140 41 244 216 229" stroke="#777"/>
+      <path d="M114 189C31 153 46 239 216 224" stroke="#aaa"/>
+    </g>
+    <path d="M213 216L257 212L258 232L214 237Z" fill="#333"/>
+    <path d="M224 221l8-1m-8 6 8-1m-8 6 8-1" stroke="#ccc"/>
+    <path d="M107 110L251 88V184L107 206Z" fill="#474747"/>
+    <path d="M107 110L78 78V174L107 206Z" fill="#636363"/>
+    <path d="M78 164L107 196L251 174M78 105L107 137L251 115" fill="none" stroke="#242424"/>
+    <path d="M47 86L251 55L280 87V94L76 125L47 93Z" fill="#333"/>
+    <path d="M47 86L251 55L280 87L76 118Z" fill="#777"/>
+    <ellipse cx="76" cy="101" rx="8" ry="5" fill="#fff"/>
+    <ellipse cx="250" cy="74" rx="8" ry="5" fill="#fff"/>
+    <path d="M78 86V71L222 49L251 81V96L107 118Z" fill="#444"/>
+    <path d="M78 71L222 49L251 81L107 103Z" fill="#696969"/>
+    <ellipse cx="132" cy="71" rx="36" ry="19" fill="#353535"/>
+    <ellipse cx="132" cy="62" rx="36" ry="19" fill="#555"/>
+    <path d="M115 52V63C115 75 149 75 149 63V52Z" fill="#ccc"/>
+    <g transform="translate(132 51) rotate(-17)">
+      <path d="M0-12L94-7Q107 0 94 7L0 12C-23 12-23-12 0-12Z" fill="#eee"/>
+      <ellipse rx="9" ry="6" fill="#aaa"/>
+      <path d="M-5 0H5M0-4V4" stroke-width="2"/>
+      <path d="M22 0H95" stroke-width="5" stroke-dasharray="5 8"/>
+    </g>
+  </g>
+</svg>
