@@ -19,11 +19,17 @@ Source Sans 3 and Source Serif 4 are under the SIL Open Font License (LICENSE an
 - [Transformers.js 3.8.1](https://www.npmjs.com/package/@huggingface/transformers/v/3.8.1) and the [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9) use the Apache 2.0 license in files/ai/LICENSE. The quantized model SHA-256 is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
 - The ONNX Runtime Web files bundled with Transformers.js use the MIT license in files/ai/LICENSE-onnxruntime.
 
-## Hosted release
+## Optional accounts and progress sync
 
-Plan for user login and cross-device progress. Preserve stable lesson IDs. At first login offer to merge local completions with the account. Store subsequent completion changes per lesson, including removals and modification times, so devices can reconcile offline edits. Keep anonymous local use available. The v1 JSON backup merges completed IDs and restores the last lesson.
+Without configuration the site runs locally as before. For a configured build, use Node 22+, run `npm ci`, and set both `SUPABASE_URL` (origin without trailing slash) and `SUPABASE_PUBLISHABLE_KEY` (sb_publishable_ prefix) in the build environment. Run `sh build.sh` and serve `dist/`. Both values are public. Never use a secret or service-role key.
 
-An installable web app or native client is a future option. Keep the lesson data and progress contract separate from DOM rendering.
+Apply `supabase/migrations/202612180001_progress.sql` to the target Supabase database before enabling accounts. Configure Google and email link sign-in, SMTP, the site URL and the allowed callback URLs for the app root. Open email links in the requesting browser for PKCE. Test with two accounts and two browsers before enabling production.
+
+Guest storage and v1 JSON exports remain compatible. Each account keeps a separate local cache, including after sign-out. Accepting the merge adds guest completions and uses the guest resume point only if the account has none. Annotations remain browser-local and shared across accounts on that browser. Clearing site data removes unsynced edits.
+
+On sign-in, focus, reconnect, manual sync and after edits, the client reconciles completions and resume position independently. Unchecking a lesson stores an explicit false. The latest device timestamp wins per item, with server state winning ties. Incorrect device clocks can affect conflict resolution. Sync retries after one minute on error.
+
+Run `sh scripts/test-progress-db.sh` with PostgreSQL tools on PATH to check the migration and isolation in a disposable local cluster. This uses mock auth roles and does not connect to a hosted project.
 
 ## Updating the preview
 

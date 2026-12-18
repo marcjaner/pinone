@@ -120,7 +120,7 @@ function animateDisclosure(details) {
   });
 }
 function lesson(l) {
-  progress.visit(l.id);
+  if (!restoringSession) progress.visit(l.id);
   const { cite, list, annotate: content } = bibliography(l);
 
   const i = lessons.indexOf(l),
@@ -207,6 +207,7 @@ function lesson(l) {
       ? "Completed"
       : "Mark complete";
   }
+  done.refresh = sync;
   done.onchange = () => {
     progress.toggle(l.id);
     sync();
@@ -288,7 +289,7 @@ function navigateWithArrows(event) {
     event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
     dialog.open || main.classList.contains("inking") ||
     event.target.isContentEditable ||
-    event.target.closest("input, textarea, select, canvas, [role=slider], .note, .cite, .filterbar, [data-target]") ||
+    event.target.closest("dialog, input, textarea, select, canvas, [role=slider], .note, .cite, .filterbar, [data-target]") ||
     window.getSelection()?.isCollapsed === false
   ) return;
 
@@ -305,5 +306,13 @@ function navigateWithArrows(event) {
   target.click();
 }
 document.addEventListener("keydown", navigateWithArrows);
+// Do not record a signed-in deep link in the guest history during auth startup.
+let restoringSession = !!($("#account-client") && window.supabase);
+function finishSessionRestore() {
+  if (!restoringSession) return;
+  restoringSession = false;
+  const id = location.hash.slice(1).split("/")[0];
+  if (lessons.some(l => l.id === id)) progress.visit(id);
+}
 window.onhashchange = route;
 route();

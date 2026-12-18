@@ -1,0 +1,11 @@
+{
+  "name": "pinone",
+  "private": true,
+  "scripts": {
+    "test": "node --test *.test.cjs",
+    "build": "sh build.sh"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  }
+}
