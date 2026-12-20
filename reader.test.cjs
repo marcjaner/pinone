@@ -1,0 +1,54 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const read = file => require("node:fs").readFileSync(__dirname+"/"+file+".js","utf8");
+const { concepts, conceptSearch, conceptPattern, lessons, parts, benchParts } = Function(
+  "const sources={};" +
+  ["lessons","advanced","components","bench-basics","bench-devices","bench","concepts"].map(read).join("\n") +
+  ";return {concepts,conceptSearch,conceptPattern,lessons,parts,benchParts}"
+)();
+
+test("Every concept has a unique route, short definition, example and destination",()=>{
+  assert.equal(new Set(concepts.map(c=>c.id)).size,concepts.length);
+  for (const c of concepts) {
+    assert.ok(c.quick.split(/\s+/).length<=45 && c.example,c.title);
+    for(const alias of c.aliases) assert.ok(conceptSearch(alias).includes("#concepts/"+c.id+'"'),alias);
+    const [page,part] = c.route.split("/");
+    assert.ok(page==="devkit" || (page==="parts" ? [...parts,...benchParts].some(p=>p.id===part) : lessons.some(l=>l.id===page)),c.route);
+  }
+});
+test("Multiword terms win and code-like words stay intact",()=>{
+  assert.deepEqual([...("clock edge, GPIO21, I2C, i²c, pull-up resistors, spinning, business").matchAll(conceptPattern)].map(m=>m[0]),
+    ["clock edge","GPIO","I2C","i²c","pull-up resistors"]);
+  assert.match(conceptSearch("What is a bus?"),/#concepts\/bus/);
+  assert.equal(conceptSearch("<script>"),"");
+});
+
+const base = {page:"#devkit/communication",passage:"clock",context:"SCL sets the pace",action:"explain"};
+async function request(fields,save,generate) {
+  const {handle} = await import("./netlify/functions/reading.mjs");
+  return handle(new Request("https://example.test/api/reading",{
+    method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...base,...fields}),
+  }),save,generate);
+}
+test("Reports persist only the explicit passage, page and time",async()=>{
+  let saved;
+  const r=await request({action:"report",user:"ignored"},x=>{saved=x});
+  assert.equal(r.status,200);
+  assert.deepEqual(Object.keys(saved).sort(),["created","page","passage"]);
+  assert.equal(saved.passage,"clock");
+  assert.equal((await request({action:"report"},()=>{throw Error()})).status,503);
+});
+test("AI gets context as data, and no request stores it as feedback",async()=>{
+  for(const action of ["explain","simpler","example"]) {
+    const r=await request({action},null,async messages=>{
+      assert.deepEqual(JSON.parse(messages[1].content),{context:base.context,selected:base.passage});
+      return "One tick for each bit.";
+    });
+    assert.equal((await r.json()).answer,"One tick for each bit.");
+  }
+});
+test("Reject malformed input before using storage or AI",async()=>{
+  for(const fields of [{action:"constructor"},{action:"unexpected"},{page:"https://example.org"},{passage:" "},{passage:"a".repeat(1201)},{context:[]}]) {
+    assert.equal((await request(fields)).status,400);
+  }
+});

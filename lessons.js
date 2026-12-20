@@ -10,7 +10,7 @@ const lessons = [
     id: "charge",
     title: "Electric charge",
     definition:
-      "Electric charge is a property of matter that causes electrical attraction and repulsion. Its SI unit is the coulomb (C).",
+      "Electric charge is a property of matter that can make objects pull toward each other or push apart. Its SI unit is the coulomb (C).",
     heading: "A charge imbalance",
     concept:
       "Protons carry positive charge. Electrons carry negative charge of equal magnitude. An object with equal numbers of both is electrically neutral.",
@@ -38,7 +38,7 @@ const lessons = [
     id: "current",
     title: "Electric current",
     definition:
-      "Electric current is the rate at which charge passes through a surface. One ampere (A) means one coulomb per second.",
+      "Electric current is how much charge passes a point in a circuit each second. One ampere (A) means one coulomb per second.",
     heading: "Counting charge in a wire",
     concept:
       "Imagine drawing a line across a wire. Count the net charge that crosses the line during a measured interval. A shorter interval for the same charge means a larger average current.",
@@ -66,7 +66,7 @@ const lessons = [
     id: "voltage",
     title: "Voltage",
     definition:
-      "Voltage is the electric potential difference between two points. One volt (V) corresponds to one joule of energy per coulomb of charge.",
+      "Think of voltage as the electrical push between two points. Its precise name is electric potential difference. One volt (V) corresponds to one joule of energy per coulomb of charge.",
     heading: "Choosing a reference",
     concept:
       "A voltmeter compares the potential at its positive probe with the potential at its negative probe. Call these points A and B. With both potentials measured relative to the same reference, subtract B from A.",
@@ -94,7 +94,7 @@ const lessons = [
     id: "resistance",
     title: "Resistance and Ohm’s law",
     definition:
-      "At a nonzero current, the resistance of a component is the ratio of the voltage across it to the current through it. Its unit is the ohm (Ω).",
+      "With the same voltage, a higher resistance means less current. At a nonzero current, the resistance of a component is the ratio of the voltage across it to the current through it. Its unit is the ohm (Ω).",
     heading: "A resistor in a loop",
     concept:
       "For an ohmic resistor at constant temperature, doubling the voltage doubles the current. Keep the resistance fixed and compare two supply voltages below.",
@@ -121,7 +121,7 @@ const lessons = [
     id: "power",
     title: "Power and energy",
     definition:
-      "Power is the rate of energy transfer. One watt (W) is one joule per second.",
+      "Power tells you how quickly energy moves or changes form. One watt (W) is one joule per second.",
     heading: "Heating a resistor",
     concept:
       "Each coulomb passing through a resistor transfers energy to it. Raising the voltage across a fixed resistor increases both the energy per coulomb and the number of coulombs passing each second.",
@@ -149,7 +149,7 @@ const lessons = [
     id: "schematics",
     title: "Reading schematics",
     definition:
-      "A schematic is a drawing that uses symbols and lines to describe the electrical connections in a circuit.",
+      "A schematic is a drawing that uses symbols for parts and lines for wires to describe the electrical connections in a circuit.",
     heading: "Following a path",
     concept:
       "Start at the longer line of the cell symbol, its positive terminal. Follow the wire through the switch and resistor, then back to the shorter line. A gap at the switch interrupts the path.",
@@ -176,7 +176,7 @@ const lessons = [
     id: "series",
     title: "Series circuits",
     definition:
-      "Components are in series when they share a single current path with no branch between them.",
+      "Components are in series when they sit one after the other on a single path, so the same current passes through each.",
     heading: "One path for charge",
     concept:
       "In steady operation, charge cannot accumulate at the junction between two series resistors. The same current passes through both, so the larger resistance has the larger voltage drop.",
@@ -204,7 +204,7 @@ const lessons = [
     id: "parallel",
     title: "Parallel circuits",
     definition:
-      "Components are in parallel when both ends of each component connect to the same pair of nodes.",
+      "Components are in parallel when both ends of each component connect to the same pair of electrical points, called nodes. Each branch has the same voltage across it.",
     heading: "One voltage across two paths",
     concept:
       "Each branch sees the full supply voltage. At a fixed voltage the lower resistance draws the greater current. The supply delivers the sum of the two branch currents.",
@@ -232,7 +232,7 @@ const lessons = [
     id: "kirchhoff",
     title: "Kirchhoff’s laws",
     definition:
-      "Kirchhoff’s current law states that the total current entering a junction equals the total leaving it when charge does not accumulate there.",
+      "Follow the wires to a point where a path splits or joins another. This point is a junction. Kirchhoff’s current law states that the total current entering a junction equals the total leaving it when charge does not accumulate there.",
     heading: "Checking a junction",
     concept:
       "A junction with two outgoing paths splits the incoming current between them. The split depends on the branches. Counting arrows alone cannot tell you the size of each current.",
@@ -260,7 +260,7 @@ const lessons = [
     id: "divider",
     title: "Voltage dividers",
     definition:
-      "A voltage divider produces a fraction of an input voltage using two series resistors.",
+      "Two resistors in a row share the supply voltage. Measure across just one to get a fraction of the total. This arrangement is a voltage divider.",
     heading: "Taking an output from the midpoint",
     concept:
       "Measure the junction relative to the bottom terminal. The result is the voltage across the lower resistor R₂. Raising R₂ increases its share of the total resistance.",
@@ -288,7 +288,7 @@ const lessons = [
     id: "resistors",
     title: "Resistors and tolerance",
     definition:
-      "A resistor is a component made to provide a specified resistance. Its tolerance describes the permitted initial deviation from the nominal value under specified conditions.",
+      "A resistor is a component made to provide a specified resistance. Its tolerance tells you how far its initial resistance may be from the marked value under the stated conditions.",
     heading: "Reading a four-band resistor",
     concept:
       "Read from the end opposite the separated tolerance band. The first two bands give digits and the third gives a multiplier. Brown means 1, black means 0, and red as a multiplier means ×100.",
@@ -316,7 +316,7 @@ const lessons = [
     id: "capacitors",
     title: "Capacitors",
     definition:
-      "A capacitor stores energy in an electric field between conductors separated by an insulating material. Capacitance is measured in farads (F).",
+      "A capacitor stores energy in an electric field between two conducting surfaces separated by a material that stops charge from crossing directly. Capacitance is measured in farads (F).",
     heading: "Charge on the plates",
     concept:
       "A source moves electrons onto one plate and away from the other through the external circuit. Equal and opposite charge builds up on the plates. The insulating gap prevents steady conduction through an ideal capacitor.",
@@ -345,7 +345,7 @@ const lessons = [
     id: "rc",
     title: "RC timing",
     definition:
-      "An RC circuit uses resistance and capacitance to control how quickly a voltage changes.",
+      "A resistor limits how fast charge reaches a capacitor. Together the resistor (R) and capacitor (C) set how quickly the voltage changes. This is an RC circuit.",
     heading: "Charging through a resistor",
     concept:
       "Connect an initially uncharged capacitor to a constant 5 V source through a resistor. At first the resistor has the full 5 V across it. As capacitor voltage rises, resistor voltage and charging current fall.",
@@ -373,7 +373,7 @@ const lessons = [
     id: "inductors",
     title: "Inductors",
     definition:
-      "An inductor stores energy in a magnetic field when current flows through it. Inductance is measured in henries (H).",
+      "A coil of wire resists sudden changes in current. This part, called an inductor, stores energy in a magnetic field when current flows through it. Inductance is measured in henries (H).",
     heading: "Changing current",
     concept:
       "An ideal inductor requires a voltage across it for its current to change. Apply a constant positive voltage and current rises at a constant rate, taking current as entering the positive terminal.",
@@ -402,7 +402,7 @@ const lessons = [
     id: "led",
     title: "Light-emitting diodes",
     definition:
-      "A light-emitting diode (LED) is a semiconductor device that emits light when forward current flows through it.",
+      "A light-emitting diode (LED) is a semiconductor that lights up when current flows through it in the forward direction, from anode to cathode.",
     heading: "Polarity and current",
     concept:
       "In forward operation conventional current enters the anode and leaves the cathode. The bar marks the cathode and the two outward arrows represent light. A small change in forward voltage can produce a large change in current, so the series resistor limits that current.",
@@ -431,7 +431,7 @@ const lessons = [
     id: "breadboard",
     title: "Breadboard connections",
     definition:
-      "A solderless breadboard holds component leads in metal clips. Holes on the same clip form one electrical node.",
+      "Push the wire ends of parts into a breadboard and hidden metal clips hold them together. Holes on the same clip form one electrical node.",
     heading: "Seeing the hidden connections",
     concept:
       "This cutaway shows three numbered rows on a typical terminal strip. Each clip joins five holes. A channel separates the two groups in the same row.",
@@ -459,7 +459,7 @@ const lessons = [
     id: "meter",
     title: "Measuring voltage",
     definition:
-      "A voltmeter reads the potential at its positive probe relative to its common probe. Its reading is measured in volts.",
+      "A voltmeter compares two points. It tells you how far above or below the common probe the positive probe sits in voltage. Its reading is measured in volts.",
     heading: "Comparing two nodes",
     concept:
       "Two equal resistors split a 6 V supply into two 3 V drops. In the simulation the bottom node C is the reference. Choose A, B or C for each probe and predict the sign before you move it.",
@@ -487,7 +487,7 @@ const lessons = [
     id: "ammeter",
     title: "Measuring current",
     definition:
-      "An ammeter measures the rate of charge flow through its own terminals. In a circuit diagram it sits in series with the path being measured.",
+      "To measure current, the charge you want to count must pass through the meter. An ammeter measures that flow. In a circuit diagram it sits in series with the path being measured.",
     heading: "Choosing a branch",
     concept:
       "A 6 V source drives two parallel branches. The 1 kΩ branch carries 6 mA and the 2 kΩ branch carries 3 mA. Choose a meter position to see which currents pass through it.",
@@ -516,7 +516,7 @@ const lessons = [
     id: "scope",
     title: "Reading an oscilloscope",
     definition:
-      "An oscilloscope displays voltage against time. Its grid divides each axis into intervals called divisions.",
+      "Read an oscilloscope trace from left to right to see how voltage changes over time. Height shows voltage. Its grid divides each axis into intervals called divisions.",
     heading: "Reading the grid",
     concept:
       "The simulated signal repeats every 2 ms and swings between −2 V and +2 V. Change the horizontal scale to see how many divisions fit between successive peaks.",
@@ -544,7 +544,7 @@ const lessons = [
     id: "fault",
     title: "Finding an open circuit",
     definition:
-      "An open circuit is a break in a conducting path. In an ideal series loop a single break stops the current everywhere.",
+      "Current needs a complete path back to the supply. A break in that path is an open circuit. In an ideal series loop a single break stops the current everywhere.",
     heading: "Locating the voltage drop",
     concept:
       "Two equal resistors are connected in series across 6 V. In the intact circuit the midpoint sits at 3 V. Open one resistor in the model and watch the midpoint move.",
@@ -572,7 +572,7 @@ const lessons = [
     id: "wave",
     title: "AC and DC signals",
     definition:
-      "The DC component of a periodic voltage is its average over one cycle. The AC component is the variation left after subtracting that average.",
+      "A repeating voltage can swing up and down around a steady level. Its average over one full repeat is the DC component. The AC component is the variation left after subtracting that average.",
     heading: "Moving the center line",
     concept:
       "Imagine a sensor that adds a sine wave to a steady voltage. Its output can vary without ever becoming negative. Move the DC offset while keeping the sine amplitude at 1 V.",
@@ -599,7 +599,7 @@ const lessons = [
     id: "frequency",
     title: "Frequency and period",
     definition:
-      "Frequency counts complete cycles per second. Its unit is the hertz (Hz). Period is the time taken for one complete cycle.",
+      "Each full repeat of a pattern is a cycle. Frequency counts complete cycles per second. Its unit is the hertz (Hz). Period is the time taken for one complete cycle.",
     heading: "Counting repeats",
     concept:
       "Pick a zero crossing where the trace is rising. Follow the wave to the next rising zero crossing. This span is one period. The falling crossing in between marks only half a cycle for this sine wave.",
@@ -625,7 +625,7 @@ const lessons = [
     id: "phase",
     title: "Phase and delay",
     definition:
-      "Phase describes position within a repeating cycle. A complete turn corresponds to 360° or 2π radians.",
+      "Two waves can repeat at the same speed but reach their peaks at different times. Phase describes position within a repeating cycle. A complete turn corresponds to 360° or 2π radians.",
     heading: "Following the same peak",
     concept:
       "Compare two sine waves of the same frequency. A peak that occurs later in time belongs to the delayed wave. Measure the horizontal separation as a fraction of the common period.",
@@ -653,7 +653,7 @@ const lessons = [
     id: "reactance",
     title: "Capacitive reactance",
     definition:
-      "Capacitive reactance magnitude measures the ratio of sinusoidal voltage amplitude to current amplitude in an ideal capacitor. It is measured in ohms.",
+      "Make a voltage rise and fall faster and more current flows through the same capacitor. For a sine wave, divide the peak voltage by the peak current to find the magnitude of capacitive reactance. It is measured in ohms.",
     heading: "Changing voltage faster",
     concept:
       "For the same voltage swing a capacitor moves the same amount of charge on and off each plate per half cycle. Increasing frequency shortens the available time, so current amplitude rises.",
@@ -681,7 +681,7 @@ const lessons = [
     id: "filter",
     title: "RC low-pass filters",
     definition:
-      "A low-pass filter passes slow variations more strongly than fast ones. Its gain is the ratio of output amplitude to input amplitude.",
+      "A low-pass filter passes slow variations more strongly than fast ones. Compare the height of the wave that comes out with the height of the wave that went in. That ratio of amplitudes is the gain.",
     heading: "Taking the output across a capacitor",
     concept:
       "Connect a resistor in series with a source and a capacitor from the output node to the return. With no load on the output, the same current passes through both parts. At low frequencies the capacitor has high reactance and most of the input appears across it.",

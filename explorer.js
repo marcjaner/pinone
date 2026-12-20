@@ -122,8 +122,8 @@ function pinLesson(board, p, cite) {
       ? "This header is part of the link between the ESP32 and its program memory."
       : groups.includes("I²C")
         ? (gpio === 21
-            ? "Data travels in both directions on SDA. GPIO22 carries the clock."
-            : "The controller clocks each bit on SCL. GPIO21 carries the data.") +
+            ? "SDA is the wire that carries the message. Either device can send data over it. GPIO22 carries the clock."
+            : "Each tick on SCL tells the receiver when to read one bit. GPIO21 carries the data.") +
           " This is the common Generic ESP32 assignment, configurable in software."
         : groups.includes("SPI")
           ? {
@@ -280,23 +280,23 @@ function boardPage(board, initial) {
   const groupNotes = {
     All: "Each metal pin connects the board to a wire. IO means input or output. An input reads a signal and an output sends one. On this version each side has 19 pins, counted from the antenna toward USB. Other ESP32 boards can have a different layout.",
     "I/O":
-      "Bidirectional pins can sense or drive logic levels. Some also set boot options or carry serial data. Check the selected pin before wiring.",
+      "Use the same pin to read a button in one project or switch a light in another. Your program sets the direction. Some also set boot options or carry serial data. Check the selected pin before wiring.",
     "Input only":
       "GPIO34, 35, 36 and 39 can sense a signal but cannot drive one. They have no internal pull resistors.",
-    ADC: "ADC inputs turn a voltage into a number. Use ADC1 when Wi-Fi is active. The ADC measurement range depends on attenuation.",
+    ADC: "ADC inputs turn a voltage into a number. Use ADC1 when Wi-Fi is active. The attenuation setting scales the voltage down inside the chip and changes the range it can measure.",
     DAC: "GPIO25 and GPIO26 have dedicated analog outputs. A DAC sets a voltage level directly, while PWM switches a digital output on and off.",
     Touch:
       "A touch channel senses a change in capacitance. The touch channel number and GPIO number are different.",
-    Boot: "The chip samples these pins at reset. External pull resistors can change how it starts.",
+    Boot: "The chip reads these pins as it starts to decide how to load its program. External pull resistors can change how it starts.",
     Flash:
       "The module uses six contacts for program memory. Keep them free even though they are exposed on the headers.",
     Power:
       "The three GND contacts share a return. Choose only one supply input. GPIO uses 3.3 V logic.",
     Reset: "EN is a dedicated enable input. A low pulse resets the processor.",
     "I²C":
-      "A typical I²C bus shares two lines between devices. SDA on GPIO21 carries data and SCL on GPIO22 carries the clock. Both need pull-ups to 3.3 V.",
-    SPI: "A conventional VSPI bus uses GPIO18 for clock, GPIO23 for controller output, GPIO19 for controller input and GPIO5 for chip select. GPIO5 also affects boot settings.",
-    UART: "UART0 connects GPIO1 and GPIO3 to the USB bridge. GPIO17 and GPIO16 form a second TX and RX pair on this module.",
+      "A screen and a sensor can share the same two signal wires. Together these wires form a bus. I²C is the set of rules the devices use to talk. The ESP32 sends an address to choose which device should answer.</p><p>In this example, SDA on GPIO21 carries the message. SCL on GPIO22 carries the clock, a steady beat that tells the receiver when to read each bit. Both wires need pull-up resistors to 3.3 V so they return high between messages.",
+    SPI: "SPI gives each device a separate signal that tells it when to listen. The ESP32 can send and receive at the same time. A conventional VSPI bus uses GPIO18 for clock, GPIO23 for controller output, GPIO19 for controller input and GPIO5 for chip select. GPIO5 also affects boot settings.",
+    UART: "A UART sends a message one bit at a time. Connect the sender’s TX to the receiver’s RX and use the same speed at both ends. UART0 connects GPIO1 and GPIO3 to the USB bridge. GPIO17 and GPIO16 form a second TX and RX pair on this module.",
   };
   const getPin = (id) => board.pins.find((p) => p.id === id);
   const getItem = (id) => board.items.find((d) => d.id === id);
@@ -306,7 +306,7 @@ function boardPage(board, initial) {
       : getItem(initial)
         ? "Architecture"
         : modes.find((m) => m.toLowerCase() === initial) || "Overview",
-    filter = mode === "Communication" ? "I²C" : "All",
+    filter = mode === "Communication" ? buses.find(bus => bus.toLowerCase() === location.hash.split("/")[2]) || "I²C" : "All",
     pressed = false,
     cut = false,
     back = false,
@@ -403,7 +403,7 @@ function boardPage(board, initial) {
         (p) => filter === "All" || p.groups.includes(filter),
       );
       return `<h2>${filter === "All" ? "Header map" : filter} · ${active.length}</h2><p>${groupNotes[filter]}${cite(filter === "I²C" ? "boardBus" : filter === "All" || filter === "Flash" ? "boardHeaders" : filter === "Boot" || filter === "SPI" ? "boardModule" : "boardGpio")}</p>
-    <p>${mode === "Communication" ? "The GPIO matrix allows alternative assignments in software. " : ""}Never apply 5 V to a GPIO.${cite("boardGpio")}</p>
+    <p>${mode === "Communication" ? "Your program can assign these signals to other suitable pins. " : ""}Never apply 5 V to a GPIO.${cite("boardGpio")}</p>
     <div class="index-links">${active.length <= 10 ? active.map((p) => target(p.id, p.id + " · " + p.name)).join("") : ""}</div>`;
     }
     if (mode === "Power")
@@ -476,6 +476,7 @@ function boardPage(board, initial) {
           mode +
           "</button>"
         : "") + html;
+    linkTerms($(".inspection"));
     $(".inspection").querySelectorAll("details").forEach(animateDisclosure);
   }
   function pick(id) {
@@ -563,7 +564,8 @@ function boardPage(board, initial) {
       filter = mode === "Communication" ? "I²C" : "All";
     } else if (action !== "clear") filter = action;
     if (mode === "Practice") selected = practice.attempt;
-    recordPage(mode === "Overview" ? "#devkit" : "#devkit/" + mode.toLowerCase());
+    const busPath = mode === "Communication" && filter !== "I²C" ? "/" + filter.toLowerCase() : "";
+    recordPage(mode === "Overview" ? "#devkit" : "#devkit/" + mode.toLowerCase() + busPath);
     context();
     show();
     if (action === "Architecture" && !el.closest(".modebar"))

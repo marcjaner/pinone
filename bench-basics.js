@@ -70,7 +70,7 @@ const benchBasics = [
     summary:
       "A breadboard lets you try a circuit by plugging wires and parts into holes. Metal clips underneath join some of the holes, so two wires can touch electrically even when they sit apart.",
     anatomy:
-      "On this 400-point board, each of the 30 numbered rows has two separate clips. A clip grips five wires. The channel down the middle separates the two groups. Select J3, then add a jumper wire. The dark line shows which holes now connect to A3.",
+      "On this 400-point board, each of the 30 numbered rows has two separate clips. A clip grips five wires. The channel down the middle separates the two groups. Select J3, then add a jumper wire to bridge the gap between the clips. The dark line shows which holes now connect to A3.",
     pins: [
       [
         "A–E",
@@ -155,7 +155,7 @@ const benchBasics = [
     summary:
       "The UNO R3 runs a small program you write on a computer. For example, it can read a button on one pin and light an LED on another. A pin is a metal contact that carries a signal or power.",
     anatomy:
-      "In this example, a button pulls D2 low when pressed. The ATmega328P chip runs your program and switches D13 high to turn on the light. The USB socket lets you load it and power the board. The reset button starts the program over. The tiny light marked L is already wired to digital pin 13.",
+      "Press the button and D2 reads a voltage close to zero. The program calls that reading low. The ATmega328P chip runs your program and switches D13 high to turn on the light. The USB socket lets you load it and power the board. The reset button starts the program over. The tiny light marked L is already wired to digital pin 13.",
     pins: [
       [
         "D2–D13",
@@ -247,7 +247,7 @@ void loop() {
     summary:
       "A pushbutton briefly joins two contacts when you press it. Release it and a spring opens the connection again. This makes it useful for telling a program when to start or stop something.",
     anatomy:
-      "This button has four legs but just two electrical contacts. The two legs marked A share one contact. The two legs marked B share the other. Pressing the cap joins A to B. In the example, this connects the UNO’s D2 input to ground and changes its reading from 1 to 0.",
+      "This button has four legs but just two electrical contacts. The two legs marked A share one contact. The two legs marked B share the other. Pressing the cap joins A to B. The UNO’s internal pull-up resistor keeps D2 at 1 while the button is open. Pressing connects D2 to ground, so the reading drops to 0.",
     pins: [
       [
         "A",
@@ -317,7 +317,7 @@ void loop() {
     summary:
       "A potentiometer turns a knob position into a voltage. A program can read that voltage to adjust a setting such as volume or brightness.",
     anatomy:
-      "Inside, a moving contact called a wiper slides along a resistive track. The wiper divides the track into two resistances that always add up to the same total. Here the track is linear, so turning halfway gives half the supply voltage. The UNO’s A0 input converts that voltage to a count from 0 to 1023.",
+      "Inside, a moving contact called a wiper slides along a resistive track. The wiper divides the track into two resistances that always add up to the same total. Here the track is linear, so turning halfway gives half the supply voltage. The UNO turns the voltage at A0 into a number. One end gives 0, the middle about 512 and the other end 1023.",
     pins: [
       [
         "Outer legs",

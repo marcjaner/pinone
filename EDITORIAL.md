@@ -7,3 +7,5 @@ Attach a source key to the field containing the claim, for example `refs: {defin
 Search displays excerpts of authored content. A match score is a retrieval signal only. Check that the selected passage supports the answer and that links take readers to its context. Keep calculations deterministic and test units and boundary cases.
 
 When adding a chapter update the data, figures, references and search tests together. Preserve stable lesson IDs. Use GRAPHICS.md for illustration review.
+
+For beginner explanations, concept links and passage actions, follow [Reading Pin One](READING.md).

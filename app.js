@@ -238,7 +238,7 @@ function route() {
           ? "Components"
           : "Electronics & hardware")) + " · Pin One";
   document.querySelectorAll("nav a:not(.logo)").forEach((a) => {
-    if (a.hash === (directory ? "#hardware" : "#learn"))
+    if (a.hash === (id === "concepts" ? "#concepts" : directory ? "#hardware" : "#learn"))
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
@@ -246,6 +246,7 @@ function route() {
   if (location.hash) main.focus({ preventScroll: true });
   if (l) {
     lesson(l);
+    linkTerms($(".lesson-body"));
     main.disposeInk = mountInk(main, l.id);
     if (sub?.startsWith("ref-")) {
       const target = document.getElementById(sub);
@@ -254,6 +255,7 @@ function route() {
       target?.focus({ preventScroll: true });
     }
   } else if (id === "devkit") boardPage(devkit, sub);
+  else if (id === "concepts") conceptPage(sub);
   else if (directory) partPage(sub);
   else if (lab)
     main.innerHTML =
@@ -272,6 +274,7 @@ function route() {
         )
         .join("");
   else contents();
+  restoreReading();
   const refs = main.querySelector("details.references");
   if(refs) animateDisclosure(refs);
 }

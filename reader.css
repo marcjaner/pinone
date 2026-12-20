@@ -1,0 +1,42 @@
+main a.term {
+  color: inherit;
+  text-decoration: underline dotted #949494 1px;
+  text-underline-offset: .21em;
+}
+main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
+.reading-card {
+  position:fixed; z-index:100; width:min(320px,100vw - 20px);
+  max-height:calc(100dvh - 16px); overflow:auto;
+  padding:15px 18px; border:1px solid var(--hairline); border-radius:12px;
+  box-shadow:0 6px 26px #2323231c,0 1px 3px #23232310;
+  background:white; color:#393939; font:400 16px/1.4 Source,sans-serif;
+}
+.reading-card strong { font-size:18px; font-weight:580 }
+.reading-card p { margin:5px 0 11px }
+.reading-card a,.concept .read-on { color:var(--ink); font-weight:520 }
+.term-index { columns:3; column-gap:40px }
+.term-index a { display:block; padding:9px 0; border-top:1px solid var(--hairline); break-inside:avoid }
+.concept { max-width:560px; margin:40px auto; font-size:19px; line-height:1.55 }
+.concept h1 { margin:22px 0 }
+.concept p:first-of-type { font-size:22px }
+@media(max-width:620px){
+  .term-index { columns:2; column-gap:18px }
+  nav { gap:10px; font-size:14px }
+  nav .logo { letter-spacing:0; font-size:13px }
+  nav:has(#account:not([hidden])) { flex-wrap:wrap; height:auto; padding:8px 0 }
+}
+@media print { .reading-card {display:none} main a.term {text-decoration:none} }
+.reading-card:has(> .passage-actions:only-child) { width:max-content; max-width:calc(100vw - 20px); padding:4px }
+.passage-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start }
+.passage-actions button {
+  display:inline-grid; grid-template-columns:17px auto; align-items:center; justify-content:start; text-align:left; gap:6px;
+  white-space:nowrap; text-decoration:none; padding:9px 10px; font:500 15px/1.3 Source,sans-serif; border-radius:8px; color:var(--ink) }
+.passage-actions svg { margin:0; flex:none }
+.passage-actions button:first-child { color:#404040; background:#f1f1f1 }
+.passage-actions button:hover { background:#eee; text-decoration:none }
+@media (max-width:620px) {
+  .passage-actions { flex-direction:column; flex-wrap:nowrap; align-items:stretch }
+  .passage-actions button { width:100%; min-height:44px; gap:9px }
+}
+.reading-card p { overflow-wrap:anywhere }
+.quoted-block { background:#f3f3f3; outline:4px solid #f3f3f3 }

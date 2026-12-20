@@ -22,7 +22,7 @@ const benchDevices = [
     summary:
       "This small screen can show a temperature, a score or a message. Each of its 128 × 64 dots makes its own light, so a blank pixel stays dark.",
     anatomy:
-      "The SSD1306 is the chip that drives the pixels. The ESP32 draws into a copy of the screen in memory, then sends it over two wires using a protocol called I²C. Each letter here takes eight pixels across, so one line holds 16 characters.",
+      "The SSD1306 is the chip that drives the pixels. The ESP32 builds a picture in memory before sending it to the screen. It uses I²C. One wire carries the picture data and the other tells the screen when to read it. Each letter here takes eight pixels across, so one line holds 16 characters.",
     pins: [
       [
         "GND",
@@ -98,7 +98,7 @@ screen.text(message, x, 28, 1)
 screen.show()`;
     },
     expected:
-      "The message appears in the middle of the screen. This example assumes address 0x3C and uses printable ASCII. Other characters appear as question marks.",
+      "The message appears in the middle of the screen. The program looks for the screen by its address, like a house number on a shared street. This example assumes address 0x3C and uses printable ASCII. Other characters appear as question marks.",
     question:
       "What happens if you draw a second message but leave out screen.show()?",
     answer:
@@ -147,7 +147,7 @@ screen.show()`;
     summary:
       "A positional servo turns a small arm to a chosen position and holds it there. It can steer a model car or point a needle at a number on a dial.",
     anatomy:
-      "Inside, a motor drives gears and a sensor reports the arm’s position. A short electrical pulse tells the servo where to aim. The pulse repeats every 20 milliseconds. Changing how long it stays high moves the arm.",
+      "Inside, a motor drives gears and a sensor reports the arm’s position. A short electrical pulse tells the servo where to aim. The pulse repeats every 20 milliseconds. The servo measures how long the voltage stays high. Change that duration and the arm moves to a new position.",
     pins: [
       [
         "Signal",
@@ -280,7 +280,7 @@ servo = PWM(Pin(18), freq=50, duty_ns=pulse_us * 1000)`;
     summary:
       "This module measures distance by timing an echo. Point it at a flat wall and move it farther away. The sound has farther to travel, so the echo arrives later.",
     anatomy:
-      "One metal cylinder sends eight cycles of sound at 40 kHz and the other listens for the reflection. The ECHO pin stays high for the round trip. We use a sound speed of 340 m/s and divide the travel distance by two.",
+      "One metal cylinder sends eight cycles of sound at 40 kHz and the other listens for the reflection. The ECHO pin acts like a stopwatch. Its voltage stays high while the sound travels to the wall and back. We use a sound speed of 340 m/s and divide the travel distance by two.",
     pins: [
       ["VCC", "Powers the sensor from a regulated 5 V supply."],
       ["TRIG", "A high pulse lasting at least 10 µs starts a reading."],

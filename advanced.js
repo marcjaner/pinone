@@ -4,7 +4,7 @@ lessons.push(
     id: "carriers",
     title: "Electrons and holes",
     definition:
-      "A hole is an empty electron state in a nearly full band of states. It behaves like a mobile positive charge.",
+      "When an electron moves into an empty spot, the vacancy moves the other way. This vacancy is called a hole. In a solid it is an empty electron state in a nearly full band of states. It behaves like a mobile positive charge.",
     heading: "Following a vacancy",
     concept:
       "Imagine five neighboring sites with one missing electron. An electron moves into the empty site from the right. The vacancy now sits one place farther right, even though the electron moved left.",
@@ -29,7 +29,7 @@ lessons.push(
     id: "junction",
     title: "The p–n junction",
     definition:
-      "A p–n junction is the boundary between p-type and n-type regions of a semiconductor. A region with few mobile carriers forms around the boundary.",
+      "One side of a semiconductor has many mobile holes (p-type). The other has many mobile electrons (n-type). The boundary where they meet is a p–n junction. A region with few mobile carriers forms around the boundary.",
     heading: "Changing the barrier",
     concept:
       "Near the boundary, electrons diffuse into the p side and holes diffuse into the n side. Recombination leaves a region of exposed fixed ions. Their electric field opposes further diffusion.",
@@ -57,7 +57,7 @@ lessons.push(
     id: "diode",
     title: "Diodes and forward voltage",
     definition:
-      "A diode is a two-terminal device that conducts much more readily in one direction. Forward conventional current runs from anode to cathode.",
+      "A diode has two connections. It lets current pass much more easily one way than the other. Forward conventional current runs from anode to cathode.",
     heading: "Estimating the current",
     concept:
       "A simple silicon diode model assumes a 0.7 V drop while conducting and zero current below that drop. The model omits leakage and reverse breakdown. A real diode has a gradual transition.",
@@ -85,7 +85,7 @@ lessons.push(
     id: "bjt",
     title: "Bipolar junction transistors",
     definition:
-      "A bipolar junction transistor (BJT) has three terminals called the base, collector and emitter. In forward-active operation its collector current is approximately proportional to its base current over a limited range.",
+      "A bipolar junction transistor (BJT) has three terminals called the base, collector and emitter. A small change in base current can produce a much larger change in collector current. In the forward-active range the two currents are approximately proportional.",
     heading: "Accounting for all three currents",
     concept:
       "In the NPN example, conventional current enters the collector and base and leaves the emitter. Assume an external circuit maintains forward-active operation. Change the base current and follow both larger currents.",
@@ -110,7 +110,7 @@ lessons.push(
     id: "mosfet",
     title: "MOSFETs as switches",
     definition:
-      "A MOSFET is a transistor in which a gate voltage controls conduction between a source and a drain. An enhancement-mode n-channel MOSFET can act as a switch to ground.",
+      "Think of a MOSFET as a switch with three connections. The voltage between the gate and source controls how easily current passes between drain and source. An enhancement-mode n-channel MOSFET can act as a switch to ground.",
     heading: "Pulling an output low",
     concept:
       "A pull-up resistor connects the drain to 3 V. The source sits at 0 V. Model the transistor as an open switch at 0 V gate drive and an ideal closed switch at 3 V gate drive.",
@@ -135,7 +135,7 @@ lessons.push(
     id: "gain",
     title: "Voltage gain",
     definition:
-      "Voltage gain is the ratio of output voltage change to input voltage change. A linear amplifier scales a signal by the same factor throughout its operating range.",
+      "If the input rises by one volt and the output rises by three, the voltage gain is three. Divide the output change by the input change to find it. A linear amplifier scales a signal by the same factor throughout its operating range.",
     heading: "Comparing two amplitudes",
     concept:
       "The dashed input has a peak amplitude of 0.5 V. The solid output is an amplified copy. The model assumes positive gain, zero offset and enough output range for the whole waveform.",
@@ -160,7 +160,7 @@ lessons.push(
     id: "clipping",
     title: "Clipping and output swing",
     definition:
-      "Clipping occurs when an amplifier cannot reproduce part of a waveform because a limit has been reached. Output swing describes the range of voltages the output can deliver under specified conditions.",
+      "When an amplifier reaches its limit, the tops or bottoms of the wave flatten. This is clipping. Output swing describes the range of voltages the output can deliver under specified conditions.",
     heading: "Finding the first flat peak",
     concept:
       "This model has a voltage gain of 3 and hard output limits of −3 V and +3 V. The dashed curve shows the output a perfectly linear amplifier would produce. The solid trace stops at each limit.",
@@ -185,7 +185,7 @@ lessons.push(
     id: "follower",
     title: "The voltage follower",
     definition:
-      "A voltage follower is an operational amplifier circuit with voltage gain close to one. It can supply current to a load while drawing very little current from its signal source.",
+      "A voltage follower copies the input voltage at its output. It uses an operational amplifier with voltage gain close to one. It can supply current to a load while drawing very little current from its signal source.",
     heading: "Returning the output to the input",
     concept:
       "An operational amplifier, or op-amp, amplifies the voltage at its + input relative to its − input. Connecting the output back to the − input creates negative feedback. If the output rises too far, the input difference drives it back down.",
@@ -214,7 +214,7 @@ lessons.push(
     id: "noninverting",
     title: "Noninverting amplifiers",
     definition:
-      "A noninverting op-amp circuit applies the signal to the + input and feeds a fraction of the output back to the − input. Its output follows the input polarity.",
+      "When the input rises, the output rises with it. A noninverting op-amp circuit applies the signal to the + input and feeds a fraction of the output back to the − input. Its output follows the input polarity.",
     heading: "Choosing the feedback fraction",
     concept:
       "The 1 kΩ resistor and the feedback resistor Rf form a voltage divider. Negative feedback drives the output until the midpoint nearly matches the 0.5 V signal, assuming stable linear operation and negligible input current.",
@@ -242,7 +242,7 @@ lessons.push(
     id: "inverting",
     title: "Inverting amplifiers",
     definition:
-      "An inverting amplifier feeds a signal through a resistor to the − input of an op-amp. Its output changes in the opposite direction to the input.",
+      "When the input rises, the output falls. An inverting amplifier feeds a signal through a resistor to the − input of an op-amp.",
     heading: "Following the resistor current",
     concept:
       "The + input is grounded. With stable negative feedback in the linear range, the − input sits near 0 V. This node is called a virtual ground. Negligible current enters the op-amp input, so the resistor currents must balance.",
@@ -271,7 +271,7 @@ lessons.push(
     id: "binary",
     title: "Binary place values",
     definition:
-      "Binary is a base-two number system. Each digit, or bit, has the value 0 or 1. In an unsigned integer each place has twice the weight of the place to its right.",
+      "Binary is a base-two number system. Each digit, or bit, has the value 0 or 1. For whole numbers starting at zero, read the places from right to left as ones, twos, fours, eights and so on.",
     heading: "Building a four-bit number",
     concept:
       "Start at the right with the ones place. The next three places count twos, fours and eights. A 1 includes the weight in the sum and a 0 leaves it out.",
@@ -295,7 +295,7 @@ lessons.push(
     id: "gates",
     title: "AND and OR gates",
     definition:
-      "A logic gate maps input bits to an output bit. A two-input AND gate gives 1 only when both inputs are 1. An OR gate gives 1 when at least one input is 1.",
+      "A logic gate follows a rule to turn one or more input bits into a single answer, 0 or 1. A two-input AND gate gives 1 only when both inputs are 1. An OR gate gives 1 when at least one input is 1.",
     heading: "Reading a truth table",
     concept:
       "A truth table lists one row for every possible input combination. For two inputs A and B, each can take two values, giving four rows. Compare the output columns for the same pair of inputs.",
@@ -319,7 +319,7 @@ lessons.push(
     id: "xor",
     title: "Exclusive OR and inversion",
     definition:
-      "A two-input exclusive OR gate, or XOR, gives 1 when its inputs differ. A NOT gate inverts a single bit, turning 0 into 1 and 1 into 0.",
+      "An exclusive OR gate (XOR) tests whether two bits are different. If they differ, the answer is 1. If they match, it is 0. A NOT gate inverts a single bit, turning 0 into 1 and 1 into 0.",
     heading: "Making inversion optional",
     concept:
       "Treat A as a data bit and B as a control bit. First hold B at 0 and change A. Then hold B at 1 and repeat. Compare the selected input with the XOR output.",
@@ -343,7 +343,7 @@ lessons.push(
     id: "adder",
     title: "A one-bit half-adder",
     definition:
-      "A half-adder adds two one-bit numbers and produces a sum bit S and a carry bit C. It has no input for a carry from a previous column.",
+      "In binary, 1 plus 1 is written 10. A half-adder produces both digits. The right digit is the sum bit S and the left digit is the carry bit C. It has no input for a carry from a previous column.",
     heading: "Splitting a result into two bits",
     concept:
       "The largest result is 1 + 1 = 2. In binary, 2 is written 10₂. A circuit needs two output wires to distinguish this result from zero and one.",
@@ -367,7 +367,7 @@ lessons.push(
     id: "latch",
     title: "Storing a bit with a D latch",
     definition:
-      "An active-high D latch stores one bit. While enable E is 1 the output Q follows the data input D. While E is 0 the latch holds its previous output.",
+      "A D latch is a tiny memory with room for one bit. Its enable input controls when that memory can change. While enable E is 1 the output Q follows the data input D. While E is 0 the latch holds its previous output.",
     heading: "Reading a timing diagram",
     concept:
       "Read the three traces from left to right. The model starts with Q = 0. Each shaded interval shows when the latch is transparent and D can change Q. The dashed cursor samples the middle of one interval.",

@@ -6,6 +6,7 @@
     "build": "sh build.sh"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.15",
     "@supabase/supabase-js": "2.120.1"
   }
 }

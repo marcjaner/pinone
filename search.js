@@ -212,14 +212,15 @@ function results(ranked) {
       .join("");
     return;
   }
+  const term = typeof conceptSearch === "function" ? conceptSearch(q) : "";
   const devices = typeof benchSearch === "function" ? benchSearch(q) : "";
   if (devices) {
-    box.innerHTML = devices;
+    box.innerHTML = term + devices + (term && typeof boardSearch === "function" ? boardSearch(q) : "");
     return;
   }
   const hardware = typeof boardSearch === "function" ? boardSearch(q) : "";
   if (hardware && /^(es|esp|esp3|pins?|pinout)$|esp?32|gpio|devkit|wroom|^j[23]|^io[0-9]/i.test(q)) {
-    box.innerHTML = hardware;
+    box.innerHTML = term + hardware;
     return;
   }
   const tokens = words(q);
@@ -294,8 +295,8 @@ function results(ranked) {
         `<a href="#parts/${p.id}">Components · ${p.title}${p.key ? " · " + sources[p.key].title : ""}</a>`,
     )
     .join("");
-  if (!top && (partLinks || hardware)) {
-    box.innerHTML = hardware + partLinks;
+  if (!top && (term || partLinks || hardware)) {
+    box.innerHTML = term + hardware + partLinks;
     return;
   }
   if (!top) {
@@ -332,7 +333,7 @@ function results(ranked) {
           )
           .join("")
       : "";
-  box.innerHTML = matches
+  box.innerHTML = term + matches
     .map(
       ({ l }, i) =>
         `<a href="#${l.id}"><span class="num">${number(l)}</span><span>${l.title}${i === 0 && text ? `<p>${text}</p>` : ""}</span></a>${i === 0 ? link + hardware + partLinks : ""}`,

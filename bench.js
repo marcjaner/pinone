@@ -220,6 +220,7 @@ function benchPage(part, initial) {
         reader.innerHTML = `<h2>Check your understanding</h2><p>${part.question}</p>${plot}
       <details><summary>Show answer</summary><p>${part.answer}${cite("answer")}</p></details>`;
     }
+    linkTerms(reader);
     reader.querySelectorAll("details").forEach(animateDisclosure);
     refresh();
   }
