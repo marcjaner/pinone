@@ -17,17 +17,6 @@ function featuredHardware() {
       </a>`).join("")}</div>
   </section>`;
 }
-// Each chapter uses a familiar symbol from its lessons.
-const chapterSymbols = [
-  "M2 14h10m0-10v20m6-16v12m0-6h12M4 5h5M6.5 2.5v5M22 5h5",
-  "M3 19V7h6l2-4 4 8 4-8 3 4h7v14H18m-5 0H3v-2m10-4v12m5-9v6",
-  "M2 14h6m16 0h6M8 9h16v10H8zM11 9v10m4-10v10m6-10v10",
-  "M5 3h22v22H5zM10 7h12v5H10zM13 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0m3 0 2-2",
-  "M1 14h30M1 14C6 0 11 0 16 14s10 14 15 0",
-  "M2 14h8V6l12 8-12 8v-8m12-8v16m0-8h8",
-  "M8 3v22l18-11zM1 9h7m-7 10h7m18-5h5M11 10h4m-2-2v4m-2 6h4",
-  "M8 5h8a9 9 0 0 1 0 18H8zM1 10h7m-7 8h7m17-4h6",
-];
 function chapterContents(name, i, current) {
   const items = lessons.filter(l => group(l) === i);
   const count = items.filter(l => progress.has(l.id)).length;
@@ -280,8 +269,11 @@ function route() {
 }
 // Hardware tabs update the existing model in place. Back and Forward
 // restore the selected page through the same hash router as deep links.
-function recordPage(hash) {
-  if (location.hash !== hash) history.pushState(null, "", hash);
+function recordPage(hash, replace = false) {
+  if (location.hash === hash) return;
+  const url = (location.pathname || "") + (location.search || "") + hash;
+  if (replace) history.replaceState(null, "", url);
+  else history.pushState(null, "", url);
 }
 
 function navigateWithArrows(event) {

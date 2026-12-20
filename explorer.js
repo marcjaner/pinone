@@ -516,10 +516,9 @@ function boardPage(board, initial) {
       if (action === "cut") cut = !cut;
       else pressed = !pressed;
       selected = null;
-      history.replaceState(
-        null,
-        "",
+      recordPage(
         mode === "Overview" ? "#devkit" : "#devkit/architecture",
+        true,
       );
       show();
       if (!model.contains(el))
@@ -547,12 +546,11 @@ function boardPage(board, initial) {
         back = !back;
         if (back && selected && !selected.header) selected = null;
       }
-      history.replaceState(
-        null,
-        "",
+      recordPage(
         selected && mode !== "Practice"
           ? "#devkit/" + selected.id
           : "#devkit/" + mode.toLowerCase(),
+        true,
       );
       drawBoard();
       show();

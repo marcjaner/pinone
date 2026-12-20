@@ -54,3 +54,9 @@ On touchscreens use the hand to scroll or swipe from the header. Done beside the
 [Open Pin One](https://pinone.netlify.app/). Run `sh build.sh` to verify asset versions, run the tests and generate the static site in `dist/`. To publish manually from a linked Netlify checkout, run `netlify deploy --prod`.
 
 Pushes to main publish the frontend. The account and [reading](READING.md) services run on Hetzner. Deploy the server changes first using the [Hetzner deployment and rollback guide](infra/README.md#manual-production-updates). Only the public API origin and publishable key belong in the static build.
+
+## Link previews
+
+Run `sh build.sh` and serve `dist/` to test share links. The build writes static HTML for each lesson and hardware entry, including Open Graph and X metadata. It uses Netlify’s DEPLOY_PRIME_URL or URL, falling back to https://pinone.netlify.app. Old fragment-only bookmarks still open. Copy the updated URL after opening one to share a specific card.
+
+After changing a title, model, or lesson question in `scripts/questions.json`, run `node scripts/render-social.cjs` from the repo root and open the printed local URL in a WebGL browser. Wait for the rendered count, then include the updated PNGs in `files/social/`. The server stops after the last card. Guides without interactive models use simplified package illustrations in `scripts/guide-models.js`.

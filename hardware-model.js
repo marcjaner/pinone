@@ -1,5 +1,5 @@
 // Perspective teaching models. Board coordinates use the same origin as board-art.js.
-function hardwareModel(host, part) {
+function hardwareModel(host, part, shape = componentShape) {
   const T = window.THREE;
   let renderer;
   try {
@@ -263,7 +263,7 @@ function hardwareModel(host, part) {
     updatePart = newHardwareShape(part.id, { xray, T, mesh, rod, box, print, label, metal, black });
     updatePart(part.initial);
   } else
-    componentShape(part.id, { T, mesh, rod, box, print, label, metal, black });
+    shape(part.id, { T, mesh, rod, box, print, label, metal, black });
   const iconButton = (key, title, d) =>
     `<button data-tool="${key}" aria-label="${title}" title="${title}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
   host.innerHTML = `<div class="model-tools">
