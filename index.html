@@ -8,24 +8,34 @@
   />
   <title>Pin One · Electronics &amp; hardware</title>
   <meta name="description" content="Learn electronics with 40 interactive lessons, circuit diagrams, worked examples and hands-on ESP32 hardware guides." />
-  <link rel="stylesheet" href="style.css?v=738191463d8f" />
-  <link rel="stylesheet" href="reading.css?v=738191463d8f" />
-  <link rel="stylesheet" href="hardware.css?v=738191463d8f" />
-  <link rel="stylesheet" href="bench.css?v=738191463d8f" />
-  <link rel="stylesheet" href="annotations.css?v=738191463d8f" />
-  <link rel="stylesheet" href="reader.css?v=738191463d8f" />
+  <link rel="stylesheet" href="style.css?v=aadf4984ef4e" />
+  <link rel="stylesheet" href="reading.css?v=aadf4984ef4e" />
+  <link rel="stylesheet" href="hardware.css?v=aadf4984ef4e" />
+  <link rel="stylesheet" href="bench.css?v=aadf4984ef4e" />
+  <link rel="stylesheet" href="annotations.css?v=aadf4984ef4e" />
+  <link rel="stylesheet" href="reader.css?v=aadf4984ef4e" />
   <header>
     <nav>
-      <a class="logo" href="#learn">PIN ONE</a><a href="#learn">Learn</a
-      ><a href="#hardware">Hardware</a
-      ><a href="#concepts">Concepts</a
-      ><button id="find" aria-label="Ask a question or find a lesson">
+      <a class="logo" href="#learn">PIN ONE</a>
+      <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sections">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M2 5H20" />
+          <path d="M2 11H20" />
+          <path d="M2 17H20" />
+        </svg>
+      </button>
+      <div id="sections">
+        <a href="#learn">Learn</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#concepts">Concepts</a>
+      </div>
+      <button id="find" aria-label="Ask a question or find a lesson">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
           <circle cx="8" cy="8" r="5.7" />
           <path d="M12 12L18 18" />
         </svg>
       </button>
-    <button id="account" hidden>Sign in</button>
+      <button id="account" hidden>Sign in</button>
     </nav>
   </header>
   <p hidden id="warning" role="alert">
@@ -49,33 +59,33 @@
     </form>
     <div aria-live="polite" id="results"></div>
   </dialog>
-  <script src="lessons.js?v=738191463d8f"></script>
-  <script src="advanced.js?v=738191463d8f"></script>
-  <script src="figures.js?v=738191463d8f"></script>
-  <script src="advanced-figures.js?v=738191463d8f"></script>
-  <script src="citations.js?v=738191463d8f"></script>
-  <script src="core-sources.js?v=738191463d8f"></script>
-  <script src="advanced-sources.js?v=738191463d8f"></script>
-  <script src="components.js?v=738191463d8f"></script>
-  <script src="progress.js?v=738191463d8f"></script>
-  <script src="devkit.js?v=738191463d8f"></script>
-  <script src="board-art.js?v=738191463d8f"></script>
+  <script src="lessons.js?v=aadf4984ef4e"></script>
+  <script src="advanced.js?v=aadf4984ef4e"></script>
+  <script src="figures.js?v=aadf4984ef4e"></script>
+  <script src="advanced-figures.js?v=aadf4984ef4e"></script>
+  <script src="citations.js?v=aadf4984ef4e"></script>
+  <script src="core-sources.js?v=aadf4984ef4e"></script>
+  <script src="advanced-sources.js?v=aadf4984ef4e"></script>
+  <script src="components.js?v=aadf4984ef4e"></script>
+  <script src="progress.js?v=aadf4984ef4e"></script>
+  <script src="devkit.js?v=aadf4984ef4e"></script>
+  <script src="board-art.js?v=aadf4984ef4e"></script>
   <script src="files/three/build/three.min.js"></script>
-  <script src="hardware-model.js?v=738191463d8f"></script>
-  <script src="explorer.js?v=738191463d8f"></script>
-  <script src="annotations.js?v=738191463d8f"></script>
-  <script src="bench-basics.js?v=738191463d8f"></script>
-  <script src="bench-devices.js?v=738191463d8f"></script>
-  <script src="new-models.js?v=738191463d8f"></script>
-  <script src="hardware-guides.js?v=738191463d8f"></script>
-  <script src="bench.js?v=738191463d8f"></script>
-  <script src="working.js?v=738191463d8f"></script>
+  <script src="hardware-model.js?v=aadf4984ef4e"></script>
+  <script src="explorer.js?v=aadf4984ef4e"></script>
+  <script src="annotations.js?v=aadf4984ef4e"></script>
+  <script src="bench-basics.js?v=aadf4984ef4e"></script>
+  <script src="bench-devices.js?v=aadf4984ef4e"></script>
+  <script src="new-models.js?v=aadf4984ef4e"></script>
+  <script src="hardware-guides.js?v=aadf4984ef4e"></script>
+  <script src="bench.js?v=aadf4984ef4e"></script>
+  <script src="working.js?v=aadf4984ef4e"></script>
   <!-- account client -->
-  <script src="concepts.js?v=738191463d8f"></script>
-  <script src="reader.js?v=738191463d8f"></script>
-  <script src="app.js?v=738191463d8f"></script>
-  <script src="search.js?v=738191463d8f"></script>
-  <script src="semantic.js?v=738191463d8f"></script>
+  <script src="concepts.js?v=aadf4984ef4e"></script>
+  <script src="reader.js?v=aadf4984ef4e"></script>
+  <script src="app.js?v=aadf4984ef4e"></script>
+  <script src="search.js?v=aadf4984ef4e"></script>
+  <script src="semantic.js?v=aadf4984ef4e"></script>
   <dialog id="account-panel" aria-labelledby="account-title">
     <div class="row"><h2 id="account-title">Sign in</h2><button id="account-close" aria-label="Close account">×</button></div>
     <div id="signed-out">
@@ -95,5 +105,5 @@
     </div>
     <output id="account-message" aria-live="polite"></output>
   </dialog>
-  <script src="account.js?v=738191463d8f"></script>
+  <script src="account.js?v=aadf4984ef4e"></script>
 </html>

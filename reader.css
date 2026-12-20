@@ -21,9 +21,8 @@ main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
 .concept p:first-of-type { font-size:22px }
 @media(max-width:620px){
   .term-index { columns:2; column-gap:18px }
-  nav { gap:10px; font-size:14px }
+  nav { gap:8px; font-size:15px }
   nav .logo { letter-spacing:0; font-size:13px }
-  nav:has(#account:not([hidden])) { flex-wrap:wrap; height:auto; padding:8px 0 }
 }
 @media print { .reading-card {display:none} main a.term {text-decoration:none} }
 .reading-card.selection-tools { width:max-content; max-width:calc(100vw - 20px); padding:4px }

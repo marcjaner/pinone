@@ -311,3 +311,52 @@ function finishSessionRestore() {
 }
 window.onhashchange = route;
 route();
+
+function setupNavigation() {
+  const header = $("header");
+  const toggle = $("#menu-toggle");
+  const mobile = matchMedia("(max-width: 620px)");
+  const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+  const close = () => toggle.setAttribute("aria-expanded", "false");
+
+  toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", !isOpen()));
+  document.addEventListener("click", (event) => {
+    if (isOpen() && !toggle.contains(event.target)) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) {
+      close();
+      toggle.focus();
+    }
+  });
+  document.addEventListener("focusin", (event) => {
+    if (header.contains(event.target)) header.classList.remove("nav-hidden");
+    if (isOpen() && !event.target.closest("#menu-toggle, #sections")) close();
+  });
+  window.addEventListener("hashchange", close);
+
+  let lastY, upward;
+  function onScroll() {
+    const y = Math.max(0, scrollY);
+    if (y > lastY) {
+      upward = 0;
+      close();
+      header.classList.add("nav-hidden");
+    } else {
+      upward += lastY - y;
+      if (y === 0 || upward >= 36) header.classList.remove("nav-hidden");
+    }
+    lastY = y;
+  }
+  function reset() {
+    close();
+    header.classList.remove("nav-hidden");
+    lastY = Math.max(0, scrollY);
+    upward = 0;
+    if (mobile.matches) window.addEventListener("scroll", onScroll, { passive: true });
+    else window.removeEventListener("scroll", onScroll);
+  }
+  mobile.addEventListener("change", reset);
+  reset();
+}
+setupNavigation();
