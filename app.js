@@ -6,6 +6,30 @@ const group = (l) => Math.floor(lessons.indexOf(l) / 5);
 const number = (l) => group(l) + 1 + "." + ((lessons.indexOf(l) % 5) + 1);
 const entry = (l) =>
   `<a class="entry" href="#${l.id}"><span class="num">${number(l)}</span>${l.title}<span>${progress.has(l.id) ? "Completed" : ""}</span></a>`;
+// Keep feedback tied to control changes, independent of animation frames.
+const maxSliderStops = 12;
+let lastPulse = -Infinity;
+function pulse(duration = 14) {
+  if (
+    typeof navigator.vibrate !== "function" ||
+    !matchMedia("(pointer: coarse)").matches ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.hidden
+  ) return;
+  const now = performance.now();
+  if (now - lastPulse < 60) return;
+  lastPulse = now;
+  navigator.vibrate(duration);
+}
+
+function rangeFeedback(input) {
+  const min = Number(input.min), max = Number(input.max);
+  const stops = (max - min) / Number(input.step || 1);
+  if (stops === 1) pulse();
+  else if (stops <= maxSliderStops || input.valueAsNumber === min || input.valueAsNumber === max)
+    pulse(8);
+}
+
 function featuredHardware() {
   const featured = [["devkit","ESP32-DevKitC V4"],["resistor","Resistor"],["led","LED"],["capacitor","Capacitor"]];
   return `<section class="featured">
@@ -138,7 +162,7 @@ function lesson(l) {
   bindHardwarePreview($(".hardware-links"));
   fields.forEach(([, min, max, step], i) => {
     const stops = (max - min) / step;
-    if (stops > 12) return;
+    if (stops > maxSliderStops) return;
     const ticks = Array.from(
       { length: stops + 1 },
       (_, j) =>
@@ -180,7 +204,10 @@ function lesson(l) {
       });
     }
   }
-  $(".controls").oninput = update;
+  $(".controls").oninput = (event) => {
+    update();
+    rangeFeedback(event.target);
+  };
   update();
   main.querySelectorAll(".lesson-body details").forEach(animateDisclosure);
   const answer = $(".answer-toggle");

@@ -241,6 +241,7 @@ function benchPage(part, initial) {
           ? part.normalizeText(input.value)
           : input.value;
     refresh();
+    if (input.type === "range") rangeFeedback(input);
   };
   main.onclick = (e) => {
     const b = e.target.closest(
@@ -250,10 +251,12 @@ function benchPage(part, initial) {
     const { tab, next, toggle, set, value } = b.dataset;
     if (tab || next) return navigate(tab || next);
     if (b.hasAttribute("data-copy")) return copySnippet(b);
+    const previous = state[toggle || set];
     if (toggle) state[toggle] = !state[toggle];
     if (set)
       state[set] = typeof state[set] === "number" ? Number(value) : value;
     refresh();
+    if (previous !== state[toggle || set]) pulse();
   };
   show(tabs.includes(initial) ? initial : "overview");
 }

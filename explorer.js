@@ -514,7 +514,10 @@ function boardPage(board, initial) {
     if (action === "copy") return copySnippet(el);
     if (action === "cut" || action === "switch") {
       if (action === "cut") cut = !cut;
-      else pressed = !pressed;
+      else {
+        pressed = !pressed;
+        pulse();
+      }
       selected = null;
       recordPage(
         mode === "Overview" ? "#devkit" : "#devkit/architecture",
