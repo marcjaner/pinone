@@ -23,7 +23,7 @@ export async function handle(request, save, generate) {
   if (!valid(passage,1200) || !valid(page,150) || !/^#[a-z0-9²/-]+$/i.test(page)) return fail(400);
   try {
     if (action === "report") {
-      await save({page,passage,created:new Date().toISOString()});
+      await save({page,passage});
       return Response.json({saved:true});
     }
     if (typeof action !== "string" || !Object.hasOwn(prompts,action) || !valid(context,2200)) return fail(400);

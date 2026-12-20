@@ -30,11 +30,11 @@ async function request(fields,save,generate) {
     method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...base,...fields}),
   }),save,generate);
 }
-test("Reports persist only the explicit passage, page and time",async()=>{
+test("Reports discard client-supplied identity and timestamps",async()=>{
   let saved;
-  const r=await request({action:"report",user:"ignored"},x=>{saved=x});
+  const r=await request({action:"report",user_id:"ignored",created_at:"ignored"},x=>{saved=x});
   assert.equal(r.status,200);
-  assert.deepEqual(Object.keys(saved).sort(),["created","page","passage"]);
+  assert.deepEqual(Object.keys(saved).sort(),["page","passage"]);
   assert.equal(saved.passage,"clock");
   assert.equal((await request({action:"report"},()=>{throw Error()})).status,503);
 });
@@ -55,7 +55,7 @@ test("Reject malformed input before using storage or AI",async()=>{
 });
 
 test("Hetzner HTTP service handles reports and forwards only the selection context to OpenRouter",async t=>{
-  const {readingServer}=await import("./infra/reading-server.mjs");
+  const {readingServer,save}=await import("./infra/reading-server.mjs");
   const {generate}=await import("./infra/reading.mjs");
   const reports=[];
   const calls=[];
@@ -63,15 +63,24 @@ test("Hetzner HTTP service handles reports and forwards only the selection conte
     calls.push({url,options});
     return Response.json({choices:[{message:{content:"A regular beat."}}]});
   };
-  const server=readingServer(r=>reports.push(r),messages=>generate(messages,{OPENROUTER_API_KEY:"test-only"},send));
+  const server=readingServer((report,auth)=>save(report,auth,async (url,options)=>{
+    reports.push({url,...options});
+    return new Response(null,{status:options.headers.Authorization==="Bearer expired" ? 401 : 204});
+  }),messages=>generate(messages,{OPENROUTER_API_KEY:"test-only"},send));
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   t.after(()=>server.close());
   const endpoint="http://127.0.0.1:"+server.address().port+"/api/reading";
-  const post=body=>fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:"public"},body:JSON.stringify(body)});
+  const post=(body,headers)=>fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:"public",...headers},body:JSON.stringify(body)});
   assert.equal((await post({})).status,400);
   assert.equal((await post({...base,context:"a".repeat(17000)})).status,413);
   assert.equal((await post({...base,action:"report"})).status,200);
-  assert.equal(reports.length,1);
+  assert.equal(reports[0].headers.Authorization,undefined);
+  assert.equal((await post({...base,action:"report",user_id:"fake"},{Authorization:"Bearer session"})).status,200);
+  assert.equal(reports[1].url,"http://rest:3000/rpc/report_unclear");
+  assert.equal(reports[1].headers.Authorization,"Bearer session");
+  assert.deepEqual(JSON.parse(reports[1].body),{page:base.page,passage:base.passage});
+  assert.equal((await post({...base,action:"report"},{Authorization:"Bearer expired"})).status,503);
+  assert.equal(reports.length,3);
   assert.equal(calls.length,0);
   assert.deepEqual(await (await post(base)).json(),{answer:"A regular beat."});
   assert.equal(calls[0].url,"https://openrouter.ai/api/v1/chat/completions");

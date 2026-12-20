@@ -1,3 +1,4 @@
+let reportAccessToken;
 const readingCard = document.createElement("aside");
 readingCard.className = "reading-card";
 readingCard.hidden = true;
@@ -173,7 +174,8 @@ readingCard.addEventListener("click", async e=>{
     const backend = document.getElementById("account-client")?.dataset;
     if (!backend?.url || !backend.key) throw Error("Backend unavailable");
     const res = await fetch(new URL("/api/reading",backend.url), {
-      method:"POST", headers:{"Content-Type":"application/json",apikey:backend.key},
+      method:"POST", headers:{"Content-Type":"application/json",apikey:backend.key,
+        ...(reporting && reportAccessToken ? {Authorization:"Bearer "+reportAccessToken} : {})},
       signal:AbortSignal.timeout(22000),body:JSON.stringify({action,page,passage,context:reporting ? undefined : context})});
     if (res.status===429) return display("Too many requests","Try again in a minute.");
     if (!res.ok) throw Error();

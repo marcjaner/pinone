@@ -28,7 +28,7 @@ Before shipping, try a narrow viewport, keyboard navigation, returning from a de
 - The selection tools live in `reader.js`. Quotes copy the passage, page title and a link with a fingerprint of the paragraph. Editing that paragraph can invalidate the anchor. The page itself remains reachable.
 - The Hetzner gateway routes `POST /api/reading` to a private service. Follow [the server setup](infra/README.md). The browser uses the existing public account API origin and publishable key. Only the reading service receives the OpenRouter credential.
 - Explain sends up to 1,200 selected characters and 2,200 characters of nearby text and editorial context to the configured model. Simpler and Give an example request a new explanation of the same selection. The app does not save these conversations. If the provider is unavailable, the reader can still use the authored entries.
-- Unclear sends only the selected passage and page route. The service adds a timestamp and appends a record to `reports.jsonl` in the reports volume on Hetzner. Review records there and remove them after triage. The site has no public report listing. Static-only hosting cannot save reports or generate answers.
+- Unclear saves the passage, route and timestamp in PostgreSQL. Signed-in reports include the verified account ID. Guest reports have no user ID. Review unresolved rows in `public.unclear_reports` and set `resolved_at` after triage. The site has no public report listing. Static-only hosting cannot save reports or generate answers.
 
 ## First editorial pass
 

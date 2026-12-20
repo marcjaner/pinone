@@ -1,8 +1,14 @@
 import { createServer } from "node:http";
-import { appendFile } from "node:fs/promises";
 import { generate, handle } from "./reading.mjs";
 
-const save = report => appendFile("/home/node/reports.jsonl", JSON.stringify(report) + "\n", {mode: 0o600});
+export async function save(report, authorization, send = fetch) {
+  const headers = {"Content-Type":"application/json"};
+  if (authorization) headers.Authorization = authorization;
+  const response = await send("http://rest:3000/rpc/report_unclear", {
+    method:"POST", headers, body:JSON.stringify(report), signal:AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw Error("Report rejected");
+}
 
 export function readingServer(store = save, explain = generate) {
   return createServer(async (req, res) => {
@@ -21,7 +27,7 @@ export function readingServer(store = save, explain = generate) {
         headers: {"Content-Type": req.headers["content-type"] || ""},
         body: Buffer.concat(chunks),
       });
-      const result = await handle(request, store, explain);
+      const result = await handle(request, report => store(report, req.headers.authorization), explain);
       res.writeHead(result.status, {"Content-Type":"application/json", "Cache-Control":"no-store"});
       res.end(await result.text());
     } catch {

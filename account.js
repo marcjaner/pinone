@@ -140,6 +140,7 @@
   window.addEventListener("online", () => schedule(0));
   window.addEventListener("focus", () => schedule(0));
   client.auth.onAuthStateChange((event, session) => {
+    reportAccessToken = session?.access_token;
     setTimeout(() => sessionChanged(session), 0);
   });
 })();
