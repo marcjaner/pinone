@@ -66,7 +66,7 @@
     registering = create;
     const password = $("#email-login input[type=password]");
     password.autocomplete = create ? "new-password" : "current-password";
-    password.placeholder = create ? "Password (10+ characters)" : "Password";
+    password.placeholder = create ? `Password (${password.minLength}+ characters)` : "Password";
     $("#submit-account").textContent = $("#account-title").textContent =
       create ? "Create account" : "Sign in";
     $("#switch-account").textContent = create ? "Back to sign in" : "Create account";
