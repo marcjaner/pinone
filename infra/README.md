@@ -8,7 +8,7 @@ Root cron runs /usr/local/sbin/pinone-certificate every six hours with EDGE_CONT
 
 ## Manual production updates
 
-Pushing main deploys the site and reading function on Netlify. It does not update Hetzner. Run the following from the repository root in a clean checkout of the intended release. Set PINONE_HOST to the SSH destination for the deploy user. Confirm the host key before the first connection.
+Pushing main deploys the static frontend on Netlify. It does not update Hetzner. Run the following from the repository root in a clean checkout of the intended release. Set PINONE_HOST to the SSH destination for the deploy user. Confirm the host key before the first connection.
 
 ### Preflight and backup
 
@@ -25,6 +25,7 @@ ssh "$PINONE_HOST" 'set -e
   release=$(date -u +%Y%m%dT%H%M%SZ)
   mkdir -m 700 -p releases/"$release"
   cp compose.yaml gateway.conf.template init.sh releases/"$release"/
+  if test -f reading.mjs; then cp reading.mjs reading-server.mjs releases/"$release"/; fi
   docker compose images > releases/"$release"/images.txt
   echo "Rollback directory releases/$release"'
 ```
@@ -33,12 +34,12 @@ Record the rollback directory. Preserve the VM's .env, ip, certificates, volumes
 
 ### Apply changes
 
-Copy only the files for the services being changed. For a Compose or gateway configuration update, run the following. Recreate the gateway when its template changes because the entrypoint renders it at startup. Skip the final recreation for a Compose-only update.
+Copy only the files for the services being changed. For a Compose or gateway configuration update, run the following. Recreate the gateway when its template changes because the entrypoint renders it at startup. Recreate reading after module changes. For a rollback to a version without reading, omit it from the recreation command and stop the orphaned service.
 
 ```sh
-scp infra/compose.yaml infra/gateway.conf.template "$PINONE_HOST:/srv/pinone/"
+scp infra/compose.yaml infra/gateway.conf.template infra/reading.mjs infra/reading-server.mjs "$PINONE_HOST:/srv/pinone/"
 ssh "$PINONE_HOST" 'cd /srv/pinone && docker compose config --quiet &&
-  docker compose up -d && docker compose up -d --no-deps --force-recreate gateway'
+  docker compose up -d && docker compose up -d --no-deps --force-recreate reading gateway'
 ```
 
 For a new compatible SQL migration, apply it before deploying code that needs it. The initial progress migration is already installed. Check the target schema first and run each new file once. Substitute its actual filename.
@@ -58,4 +59,12 @@ ssh "$PINONE_HOST" 'cd /srv/pinone && docker compose ps'
 curl -fsS "https://$(ssh "$PINONE_HOST" 'cat /srv/pinone/ip'):8443/health"
 ```
 
-Verify login and progress sync from the deployed site. For a failed configuration rollout, restore compose.yaml and gateway.conf.template from the recorded release directory, check the previous image versions, then repeat validation, startup and gateway recreation. This does not undo SQL changes. Use a reviewed corrective migration for database issues. Never remove the data volume during rollback.
+Verify login and progress sync from the deployed site. For a failed configuration rollout, restore compose.yaml, gateway.conf.template and any saved reading modules from the recorded release directory, check the previous image versions, then repeat validation, startup and gateway recreation. This does not undo SQL changes. Use a reviewed corrective migration for database issues. Never remove the data volume during rollback.
+
+## Reading service
+
+On the VM, edit the existing private file with `sudo nano /srv/pinone/.env`. Add one line named `OPENROUTER_API_KEY` followed by an equals sign and the key. Keep permissions at 600. Never paste the key into chat, a shell command or the Netlify build. Optionally set `READING_MODEL` to override `openai/gpt-4o-mini`. Use a dedicated key with a spending cap. The gateway throttles requests by IP but the public site key does not identify a user.
+
+Install compose.yaml, gateway.conf.template, reading.mjs and reading-server.mjs together in /srv/pinone. From that directory run `docker compose config --quiet`, then `docker compose up -d --no-deps --force-recreate reading gateway`. Only the gateway exposes HTTPS. For key changes recreate just reading. Without the provider key, reports still work and the browser falls back to authored terms.
+
+Unclear reports live in /home/node/reports.jsonl in the reading container’s persistent reports volume. The PostgreSQL backup excludes that volume. AI requests are not written there.

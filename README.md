@@ -53,10 +53,4 @@ On touchscreens use the hand to scroll or swipe from the header. Done beside the
 
 [Open Pin One](https://pinone.netlify.app/). Run `sh build.sh` to verify asset versions, run the tests and generate the static site in `dist/`. To publish manually from a linked Netlify checkout, run `netlify deploy --prod`.
 
-Pushes to main publish the frontend and the [reading function](READING.md) together. The function uses `POST /api/reading`. Smoke-test routing without storing feedback or calling AI by posting empty JSON and expecting HTTP 400.
-
-```sh
-curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{}' https://pinone.netlify.app/api/reading
-```
-
-The account backend runs separately. Follow the [manual Hetzner deployment and rollback guide](infra/README.md#manual-production-updates) when its configuration, services or schema change.
+Pushes to main publish the frontend. The account and [reading](READING.md) services run on Hetzner. Deploy the server changes first using the [Hetzner deployment and rollback guide](infra/README.md#manual-production-updates). Only the public API origin and publishable key belong in the static build.

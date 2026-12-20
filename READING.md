@@ -26,9 +26,9 @@ Before shipping, try a narrow viewport, keyboard navigation, returning from a de
 
 - Edit the entries in `concepts.js`. Fields are display name and comma-separated aliases, short definition, example and destination, separated by vertical bars. Names are editorial content. Test search with both I2C and I²C. Follow the destination before merging.
 - The selection tools live in `reader.js`. Quotes copy the passage, page title and a link with a fingerprint of the paragraph. Editing that paragraph can invalidate the anchor. The page itself remains reachable.
-- Deploy the Netlify function alongside the site for `POST /api/reading`. Use Netlify AI Gateway or set `OPENAI_API_KEY` server-side. Optional `OPENAI_BASE_URL` and `READING_MODEL` select another compatible endpoint and model. The default model is `gpt-4o-mini`. Keep provider keys out of the static build. Review usage and spending limits before enabling public traffic.
+- The Hetzner gateway routes `POST /api/reading` to a private service. Follow [the server setup](infra/README.md). The browser uses the existing public account API origin and publishable key. Only the reading service receives the OpenRouter credential.
 - Explain sends up to 1,200 selected characters and 2,200 characters of nearby text and editorial context to the configured model. Simpler and Give an example request a new explanation of the same selection. The app does not save these conversations. If the provider is unavailable, the reader can still use the authored entries.
-- Unclear sends only the selected passage and page route. The function adds a timestamp and writes one record to the Netlify Blobs store `reading-reports`. Review records there and remove them after triage. The site has no public report listing. Static-only hosting cannot save reports or generate answers.
+- Unclear sends only the selected passage and page route. The service adds a timestamp and appends a record to `reports.jsonl` in the reports volume on Hetzner. Review records there and remove them after triage. The site has no public report listing. Static-only hosting cannot save reports or generate answers.
 
 ## First editorial pass
 

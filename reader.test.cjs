@@ -25,7 +25,7 @@ test("Multiword terms win and code-like words stay intact",()=>{
 
 const base = {page:"#devkit/communication",passage:"clock",context:"SCL sets the pace",action:"explain"};
 async function request(fields,save,generate) {
-  const {handle} = await import("./netlify/functions/reading.mjs");
+  const {handle} = await import("./infra/reading.mjs");
   return handle(new Request("https://example.test/api/reading",{
     method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...base,...fields}),
   }),save,generate);
@@ -51,4 +51,31 @@ test("Reject malformed input before using storage or AI",async()=>{
   for(const fields of [{action:"constructor"},{action:"unexpected"},{page:"https://example.org"},{passage:" "},{passage:"a".repeat(1201)},{context:[]}]) {
     assert.equal((await request(fields)).status,400);
   }
+});
+
+test("Hetzner HTTP service handles reports and forwards only the selection context to OpenRouter",async t=>{
+  const {readingServer}=await import("./infra/reading-server.mjs");
+  const {generate}=await import("./infra/reading.mjs");
+  const reports=[];
+  const calls=[];
+  const send=async(url, options)=>{
+    calls.push({url,options});
+    return Response.json({choices:[{message:{content:"A regular beat."}}]});
+  };
+  const server=readingServer(r=>reports.push(r),messages=>generate(messages,{OPENROUTER_API_KEY:"test-only"},send));
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  t.after(()=>server.close());
+  const endpoint="http://127.0.0.1:"+server.address().port+"/api/reading";
+  const post=body=>fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:"public"},body:JSON.stringify(body)});
+  assert.equal((await post({})).status,400);
+  assert.equal((await post({...base,context:"a".repeat(17000)})).status,413);
+  assert.equal((await post({...base,action:"report"})).status,200);
+  assert.equal(reports.length,1);
+  assert.equal(calls.length,0);
+  assert.deepEqual(await (await post(base)).json(),{answer:"A regular beat."});
+  assert.equal(calls[0].url,"https://openrouter.ai/api/v1/chat/completions");
+  assert.equal(calls[0].options.headers.Authorization,"Bearer test-only");
+  assert.equal(JSON.parse(calls[0].options.body).model,"openai/gpt-4o-mini");
+  await assert.rejects(generate([],{},send),/Missing AI credentials/);
+  assert.equal(calls.length,1);
 });

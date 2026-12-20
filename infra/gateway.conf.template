@@ -1,5 +1,6 @@
 limit_req_zone $binary_remote_addr zone=login:1m rate=10r/m;
 limit_req_zone $binary_remote_addr zone=progress:1m rate=5r/s;
+limit_req_zone $binary_remote_addr zone=reading:1m rate=12r/m;
 server {
     listen 8443 ssl;
     ssl_certificate /etc/letsencrypt/live/${IP}/fullchain.pem;
@@ -34,6 +35,14 @@ server {
         limit_req zone=progress burst=12 nodelay;
         set $backend rest:3000;
         rewrite ^ /rpc/sync_progress break;
+        proxy_pass http://$backend;
+    }
+    location = /api/reading {
+        if ($http_apikey != "${PUBLIC_KEY}") { return 403; }
+        limit_except POST { deny all; }
+        limit_req zone=reading burst=4 nodelay;
+        client_max_body_size 16000;
+        set $backend reading:8080;
         proxy_pass http://$backend;
     }
     location / { return 404; }

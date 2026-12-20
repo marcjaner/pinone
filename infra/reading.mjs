@@ -1,10 +1,3 @@
-import { getStore } from "@netlify/blobs";
-
-export const config = {
-  path: "/api/reading",
-  rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ["ip","domain"] },
-};
-
 const prompts = {
   explain: "Explain why the selected passage matters. Name the objects involved and what they do. Do not just rephrase the selection.",
   simpler: "Explain the selected words in one simple sentence for a child.",
@@ -37,18 +30,15 @@ export async function handle(request, save, generate) {
   }
 }
 
-async function generate(messages) {
-  const { OPENAI_API_KEY:key, OPENAI_BASE_URL:base, READING_MODEL:model } = process.env;
+export async function generate(messages, env = process.env, send = fetch) {
+  const { OPENROUTER_API_KEY: key, READING_MODEL: model } = env;
   if (!key) throw Error("Missing AI credentials");
-  const url = (base || "https://api.openai.com").replace(/(\/v1)?\/?$/,"");
-  const result = await fetch(url+"/v1/chat/completions",{
-    method:"POST",signal:AbortSignal.timeout(18000),
-    headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
-    body:JSON.stringify({model:model || "gpt-4o-mini",messages,max_completion_tokens:160}),
+  const result = await send("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    signal: AbortSignal.timeout(18000),
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + key},
+    body: JSON.stringify({model: model || "openai/gpt-4o-mini", messages, max_tokens: 160}),
   });
   if (!result.ok) throw Error("AI unavailable");
   return (await result.json()).choices[0].message.content;
 }
-export default request => handle(request, report =>
-  getStore("reading-reports").setJSON(crypto.randomUUID(),report),generate);
-export {generate};

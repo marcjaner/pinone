@@ -49,11 +49,24 @@ services:
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_POOL: 5
       PGRST_OPENAPI_MODE: disabled
+  reading:
+    image: node:24-alpine
+    user: node
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["node", "/app/reading-server.mjs"]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      READING_MODEL: ${READING_MODEL:-openai/gpt-4o-mini}
+    volumes:
+      - ./reading.mjs:/app/reading.mjs:ro
+      - ./reading-server.mjs:/app/reading-server.mjs:ro
+      - reports:/home/node
   gateway:
     image: nginx:stable-alpine
     mem_limit: 96m
     restart: unless-stopped
-    depends_on: [auth, rest]
+    depends_on: [auth, rest, reading]
     ports: ["${IP}:8443:8443"]
     environment:
       IP: ${IP}
@@ -63,4 +76,5 @@ services:
       - ./letsencrypt/archive:/etc/letsencrypt/archive:ro
       - ./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
 volumes:
+  reports:
   data:
