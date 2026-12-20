@@ -78,6 +78,7 @@ test("Hetzner HTTP service handles reports and forwards only the selection conte
   assert.equal(calls[0].options.headers.Authorization,"Bearer test-only");
   assert.equal(JSON.parse(calls[0].options.body).model,"openai/gpt-6-luna");
   assert.equal(JSON.parse(calls[0].options.body).max_tokens,200);
+  assert.equal(JSON.parse(calls[0].options.body).reasoning.effort,"none");
   await assert.rejects(generate([],{},send),/Missing AI credentials/);
   assert.equal(calls.length,1);
 });

@@ -39,13 +39,15 @@ export async function handle(request, save, generate) {
 }
 
 export async function generate(messages, env = process.env, send = fetch) {
-  const { OPENROUTER_API_KEY: key, READING_MODEL: model } = env;
+  const { OPENROUTER_API_KEY: key, READING_MODEL } = env;
   if (!key) throw Error("Missing AI credentials");
+  const model = READING_MODEL || "openai/gpt-6-luna";
+  const reasoning = model === "openai/gpt-6-luna" ? {effort: "none"} : undefined;
   const result = await send("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     signal: AbortSignal.timeout(18000),
     headers: {"Content-Type": "application/json", Authorization: "Bearer " + key},
-    body: JSON.stringify({model: model || "openai/gpt-6-luna", messages, max_tokens: 200}),
+    body: JSON.stringify({model, messages, reasoning, max_tokens: 200}),
   });
   if (!result.ok) throw Error("AI unavailable");
   return (await result.json()).choices[0].message.content;
