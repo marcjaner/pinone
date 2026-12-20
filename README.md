@@ -23,7 +23,7 @@ Source Sans 3 and Source Serif 4 are under the SIL Open Font License (LICENSE an
 
 Without configuration the site runs locally as before. For a configured build, use Node 22+, run `npm ci`, and set both `SUPABASE_URL` (origin without trailing slash) and `SUPABASE_PUBLISHABLE_KEY` (sb_publishable_ prefix) in the build environment. Run `sh build.sh` and serve `dist/`. Both values are public. Never use a secret or service-role key.
 
-Apply `supabase/migrations/202612180001_progress.sql` to the target Supabase database before enabling accounts. Configure Google and email link sign-in, SMTP, the site URL and the allowed callback URLs for the app root. Open email links in the requesting browser for PKCE. Test with two accounts and two browsers before enabling production.
+Apply `supabase/migrations/202612180001_progress.sql` to the target Supabase database before enabling accounts. Enable email and password with automatic confirmation. There is no email verification or password recovery. Treat email addresses as unverified usernames. Google login is disabled. Test with two accounts and two browsers before enabling production.
 
 Guest storage and v1 JSON exports remain compatible. Each account keeps a separate local cache, including after sign-out. Accepting the merge adds guest completions and uses the guest resume point only if the account has none. Annotations remain browser-local and shared across accounts on that browser. Clearing site data removes unsynced edits.
 

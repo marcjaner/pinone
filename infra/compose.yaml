@@ -1,0 +1,66 @@
+name: pinone
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+      REST_PASSWORD: ${REST_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 5s
+      retries: 12
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    mem_limit: 256m
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: https://${IP}:8443
+      GOTRUE_SITE_URL: https://pinone.netlify.app
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_PASSWORD}@db:5432/postgres?sslmode=disable
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    mem_limit: 192m
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${REST_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_POOL: 5
+      PGRST_OPENAPI_MODE: disabled
+  gateway:
+    image: nginx:stable-alpine
+    mem_limit: 96m
+    restart: unless-stopped
+    depends_on: [auth, rest]
+    ports: ["${IP}:8443:8443"]
+    environment:
+      IP: ${IP}
+      PUBLIC_KEY: ${PUBLIC_KEY}
+    volumes:
+      - ./letsencrypt/live:/etc/letsencrypt/live:ro
+      - ./letsencrypt/archive:/etc/letsencrypt/archive:ro
+      - ./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+volumes:
+  data:

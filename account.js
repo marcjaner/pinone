@@ -6,7 +6,7 @@
   });
   const button = $("#account"), panel = $("#account-panel");
   const message = text => { $("#account-message").textContent = text; };
-  const redirectTo = location.origin + location.pathname;
+  let registering = false;
   let user, timer, generation = 0, busy = false, again = false;
   function refresh() {
     $("#complete")?.refresh();
@@ -51,6 +51,7 @@
     progress.select(user?.id || null);
     finishSessionRestore();
     $("#email-login").reset();
+    setMode(false);
     button.hidden = false;
     button.textContent = $("#account-title").textContent = user ? "Account" : "Sign in";
     $("#signed-in").hidden = !user;
@@ -61,25 +62,47 @@
     refresh();
     schedule(0);
   }
-  async function authenticate(action, success = "") {
+  function setMode(create) {
+    registering = create;
+    const password = $("#email-login input[type=password]");
+    password.autocomplete = create ? "new-password" : "current-password";
+    password.placeholder = create ? "Password (10+ characters)" : "Password";
+    $("#submit-account").textContent = $("#account-title").textContent =
+      create ? "Create account" : "Sign in";
+    $("#switch-account").textContent = create ? "Back to sign in" : "Create account";
+    $("#recovery").hidden = !create;
+    message("");
+  }
+  async function authenticate(action) {
+    const buttons = panel.querySelectorAll("button:not(#account-close)");
+    buttons.forEach(b => b.disabled = true);
     message("Please wait…");
     try {
       const { error } = await action();
       if (error) throw error;
-      message(success);
-    } catch {
-      message("Account request failed. Please try again.");
+      message("");
+      panel.close();
+    } catch (error) {
+      message(error.status === 429 ? "Too many attempts. Try again later."
+        : error.code === "invalid_credentials" ? "Incorrect email or password."
+        : registering ? "Could not create account. Try signing in or use a different email."
+        : "Account request failed. Please try again.");
+    } finally {
+      buttons.forEach(b => b.disabled = false);
     }
   }
   button.onclick = () => panel.showModal();
   $("#account-close").onclick = () => panel.close();
-  $("#google").onclick = () => authenticate(() =>
-    client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } }));
+  panel.onclose = () => { $("#email-login input[type=password]").value = ""; };
+  $("#switch-account").onclick = () => setMode(!registering);
   $("#email-login").onsubmit = event => {
     event.preventDefault();
-    authenticate(() => client.auth.signInWithOtp({
-      email: $("#email-login input").value.trim(), options: { emailRedirectTo: redirectTo },
-    }), "Open the link from your email in this browser.");
+    const credentials = {
+      email: $("#email-login input[type=email]").value.trim(),
+      password: $("#email-login input[type=password]").value,
+    };
+    authenticate(() => registering ? client.auth.signUp(credentials)
+      : client.auth.signInWithPassword(credentials));
   };
   $("#logout").onclick = () => authenticate(() => client.auth.signOut({ scope: "local" }));
   $("#retry").onclick = sync;

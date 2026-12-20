@@ -689,7 +689,7 @@ main > .hero {
 #account-panel h2, #identity { margin: 0; }
 #account-close { font-size: 26px; }
 #account-panel form { flex-direction: column; padding: 14px 0 0; border: 0; }
-#account-panel form button, #google, #account-panel input {
+#account-panel form button, #account-panel input {
   width: 100%;
   font: inherit;
   border: 1px solid var(--hairline);
@@ -699,3 +699,6 @@ main > .hero {
 #signed-in .row { margin-top: 16px; }
 #account-message { font-size: 15px; }
 #account-message:empty { display: none; }
+
+#switch-account { margin-top: 16px; }
+#recovery { margin-bottom: 0; font-size: 15px; }

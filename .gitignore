@@ -3,3 +3,8 @@
 dist/
 node_modules/
 .env*
+supabase/.temp/
+
+infra/ip
+infra/backups/
+infra/letsencrypt/
