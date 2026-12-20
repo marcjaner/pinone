@@ -9,6 +9,7 @@ function closeReading() {
   clearTimeout(selectionTimer);
   clearTimeout(hideTimer);
   readingCard.hidden = true;
+  readingCard.classList.remove("explaining","selection-tools","at-top");
   readingCard.replaceChildren();
   trigger = pinned = null;
   activePassage = null;
@@ -16,13 +17,14 @@ function closeReading() {
 function placeReading(rect) {
   const card = readingCard;
   card.hidden = false;
+  card.classList.toggle("at-top",rect.top > innerHeight - rect.bottom);
   const x = (rect.left + rect.right - card.offsetWidth)/2;
-  card.style.left = Math.max(10,Math.min(x,innerWidth-card.offsetWidth-10))+"px";
+  card.style.setProperty("--card-left",Math.max(10,Math.min(x,innerWidth-card.offsetWidth-10))+"px");
   const above = rect.top-card.offsetHeight-9;
-  card.style.top = Math.max(8,above>54 ? above : Math.min(rect.bottom+9,innerHeight-card.offsetHeight-8))+"px";
+  card.style.setProperty("--card-top",Math.max(8,above>54 ? above : Math.min(rect.bottom+9,innerHeight-card.offsetHeight-8))+"px");
 }
 function previewTerm(a, pin=false) {
-  if (getSelection().toString() || (pinned && !pin) || main.classList.contains("inking")) return;
+  if (activePassage?.explaining || getSelection().toString() || (pinned && !pin) || main.classList.contains("inking")) return;
   closeReading();
   trigger = a;
   pinned = pin;
@@ -45,6 +47,7 @@ document.addEventListener("focusin",e=>{
   else if (!readingCard.contains(e.target) && trigger) closeReading();
 });
 document.addEventListener("click",e=>{
+  if (activePassage?.explaining) return;
   if (e.target.matches(".term") && !e.metaKey && !e.ctrlKey && e.detail && !(pinned && trigger === e.target)) {
     e.preventDefault();
     previewTerm(e.target,true);
@@ -57,8 +60,13 @@ document.addEventListener("keydown",e=>{
     if (first) { e.preventDefault(); first.focus(); }
   }
 });
-window.addEventListener("resize",closeReading);
-window.addEventListener("scroll",closeReading);
+window.addEventListener("resize",()=>{
+  if (activePassage?.explaining) placeReading(activePassage.rect);
+  else closeReading();
+});
+window.addEventListener("scroll",()=>{
+  if (!activePassage?.explaining) closeReading();
+});
 window.addEventListener("hashchange",closeReading);
 
 // Keep the browser's selection, including its ordinary keyboard and copy actions.
@@ -96,7 +104,16 @@ function passageActions(...actions) {
   });
   return `<div class="passage-actions">${buttons.join("")}</div>`;
 }
+// Keep native selection handles. Only intercept touch menus for readable text.
+document.addEventListener("contextmenu",e=>{
+  if (e.pointerType ? e.pointerType !== "touch" : !matchMedia("(pointer: coarse)").matches) return;
+  if (e.target.closest("input,textarea,button,[contenteditable],img,.ink-layer,.inking") || activePassage?.explaining) return;
+  if (!e.target.closest(".lesson-body,.reader,.concept")) return;
+  // Some browsers fire contextmenu before the first selectionchange.
+  if (!e.target.closest("a") || readSelection()) e.preventDefault();
+});
 function showActions() {
+  if (activePassage?.explaining) return;
   const item = readSelection();
   if (!item) {
     if (activePassage && !readingCard.contains(document.activeElement)) closeReading();
@@ -104,6 +121,7 @@ function showActions() {
   }
   closeReading();
   activePassage = item;
+  readingCard.classList.add("selection-tools");
   pinned = true;
   readingCard.innerHTML = passageActions("explain", "copy", "quote", "report");
   placeReading(item.rect);
@@ -113,7 +131,7 @@ document.addEventListener("selectionchange",()=>{
   if (!readingCard.contains(document.activeElement) && !readingCard.contains(getSelection().anchorNode)) selectionTimer = setTimeout(showActions,240);
 });
 document.addEventListener("pointerdown",e=>{
-  if (!readingCard.contains(e.target) && activePassage) closeReading();
+  if (!readingCard.contains(e.target) && activePassage && !activePassage.explaining) closeReading();
 });
 readingCard.addEventListener("mousedown",e=>{
   if (e.target.closest("button")) e.preventDefault();
@@ -122,11 +140,19 @@ readingCard.addEventListener("click", async e=>{
   const action = e.target.closest("button[data-read]")?.dataset.read;
   const item = activePassage;
   if (!action || !item) return;
+  if (action==="close") return closeReading();
   clearTimeout(selectionTimer);
+  readingCard.classList.remove("selection-tools");
+  if (action==="explain") {
+    item.explaining = true;
+    readingCard.classList.add("explaining");
+    getSelection().removeAllRanges();
+  }
   const {passage,context,page,rect} = item;
   const display = (label,message,more=false)=>{
     if (item !== activePassage) return;
-    readingCard.innerHTML = '<strong></strong><p></p>' +
+    const dismiss = item.explaining ? '<button type="button" class="close-reading" data-read="close" aria-label="Close explanation">×</button>' : "";
+    readingCard.innerHTML = dismiss + '<strong></strong><p></p>' +
       (more ? passageActions("simpler", "example") : "");
     readingCard.querySelector("strong").textContent = label;
     readingCard.querySelector("p").textContent = message;

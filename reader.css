@@ -5,7 +5,7 @@ main a.term {
 }
 main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
 .reading-card {
-  position:fixed; z-index:100; width:min(320px,100vw - 20px);
+  position:fixed; top:var(--card-top); left:var(--card-left); z-index:100; width:min(320px,100vw - 20px);
   max-height:calc(100dvh - 16px); overflow:auto;
   padding:15px 18px; border:1px solid var(--hairline); border-radius:12px;
   box-shadow:0 6px 26px #2323231c,0 1px 3px #23232310;
@@ -26,7 +26,7 @@ main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
   nav:has(#account:not([hidden])) { flex-wrap:wrap; height:auto; padding:8px 0 }
 }
 @media print { .reading-card {display:none} main a.term {text-decoration:none} }
-.reading-card:has(> .passage-actions:only-child) { width:max-content; max-width:calc(100vw - 20px); padding:4px }
+.reading-card.selection-tools { width:max-content; max-width:calc(100vw - 20px); padding:4px }
 .passage-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start }
 .passage-actions button {
   display:inline-grid; grid-template-columns:17px auto; align-items:center; justify-content:start; text-align:left; gap:6px;
@@ -40,3 +40,26 @@ main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
 }
 .reading-card p { overflow-wrap:anywhere }
 .quoted-block { background:#f3f3f3; outline:4px solid #f3f3f3 }
+.reading-card.explaining strong { display:block; padding-right:32px }
+.close-reading {
+  position:absolute; top:2px; right:2px; width:44px; height:44px;
+  color:var(--ink); font-size:24px; text-decoration:none;
+}
+@media (pointer:coarse) {
+  :is(.lesson-body,.reader,.concept) { -webkit-touch-callout:none }
+  :is(.lesson-body,.reader,.concept) :is(input,textarea,[contenteditable],img,a:not(.term)) { -webkit-touch-callout:default }
+}
+@media (max-width:620px), (pointer:coarse) {
+  .reading-card:is(.selection-tools,.explaining) {
+    inset:auto 10px max(10px,env(safe-area-inset-bottom));
+    width:auto; max-width:440px; margin-inline:auto; max-height:65dvh;
+  }
+  .reading-card.selection-tools.at-top {
+    top:max(10px,env(safe-area-inset-top)); bottom:auto;
+  }
+  .selection-tools .passage-actions { display:grid; grid-template-columns:repeat(4,1fr) }
+  .selection-tools .passage-actions button {
+    display:flex; flex-direction:column; justify-content:center; gap:4px;
+    min-height:56px; padding:6px 2px; font-size:14px;
+  }
+}
