@@ -8,11 +8,11 @@
   />
   <title>Pin One · Electronics &amp; hardware</title>
   <meta name="description" content="Learn electronics with 40 interactive lessons, circuit diagrams, worked examples and hands-on ESP32 hardware guides." />
-  <link rel="stylesheet" href="style.css?v=d27d1e3865f4" />
-  <link rel="stylesheet" href="reading.css?v=d27d1e3865f4" />
-  <link rel="stylesheet" href="hardware.css?v=d27d1e3865f4" />
-  <link rel="stylesheet" href="bench.css?v=d27d1e3865f4" />
-  <link rel="stylesheet" href="annotations.css?v=d27d1e3865f4" />
+  <link rel="stylesheet" href="style.css?v=5b775d6107ca" />
+  <link rel="stylesheet" href="reading.css?v=5b775d6107ca" />
+  <link rel="stylesheet" href="hardware.css?v=5b775d6107ca" />
+  <link rel="stylesheet" href="bench.css?v=5b775d6107ca" />
+  <link rel="stylesheet" href="annotations.css?v=5b775d6107ca" />
   <header>
     <nav>
       <a class="logo" href="#learn">PIN ONE</a><a href="#learn">Learn</a
@@ -47,36 +47,37 @@
     </form>
     <div aria-live="polite" id="results"></div>
   </dialog>
-  <script src="lessons.js?v=d27d1e3865f4"></script>
-  <script src="advanced.js?v=d27d1e3865f4"></script>
-  <script src="figures.js?v=d27d1e3865f4"></script>
-  <script src="advanced-figures.js?v=d27d1e3865f4"></script>
-  <script src="citations.js?v=d27d1e3865f4"></script>
-  <script src="core-sources.js?v=d27d1e3865f4"></script>
-  <script src="advanced-sources.js?v=d27d1e3865f4"></script>
-  <script src="components.js?v=d27d1e3865f4"></script>
-  <script src="progress.js?v=d27d1e3865f4"></script>
-  <script src="devkit.js?v=d27d1e3865f4"></script>
-  <script src="board-art.js?v=d27d1e3865f4"></script>
+  <script src="lessons.js?v=5b775d6107ca"></script>
+  <script src="advanced.js?v=5b775d6107ca"></script>
+  <script src="figures.js?v=5b775d6107ca"></script>
+  <script src="advanced-figures.js?v=5b775d6107ca"></script>
+  <script src="citations.js?v=5b775d6107ca"></script>
+  <script src="core-sources.js?v=5b775d6107ca"></script>
+  <script src="advanced-sources.js?v=5b775d6107ca"></script>
+  <script src="components.js?v=5b775d6107ca"></script>
+  <script src="progress.js?v=5b775d6107ca"></script>
+  <script src="devkit.js?v=5b775d6107ca"></script>
+  <script src="board-art.js?v=5b775d6107ca"></script>
   <script src="files/three/build/three.min.js"></script>
-  <script src="hardware-model.js?v=d27d1e3865f4"></script>
-  <script src="explorer.js?v=d27d1e3865f4"></script>
-  <script src="annotations.js?v=d27d1e3865f4"></script>
-  <script src="bench-basics.js?v=d27d1e3865f4"></script>
-  <script src="bench-devices.js?v=d27d1e3865f4"></script>
-  <script src="new-models.js?v=d27d1e3865f4"></script>
-  <script src="bench.js?v=d27d1e3865f4"></script>
-  <script src="working.js?v=d27d1e3865f4"></script>
+  <script src="hardware-model.js?v=5b775d6107ca"></script>
+  <script src="explorer.js?v=5b775d6107ca"></script>
+  <script src="annotations.js?v=5b775d6107ca"></script>
+  <script src="bench-basics.js?v=5b775d6107ca"></script>
+  <script src="bench-devices.js?v=5b775d6107ca"></script>
+  <script src="new-models.js?v=5b775d6107ca"></script>
+  <script src="bench.js?v=5b775d6107ca"></script>
+  <script src="working.js?v=5b775d6107ca"></script>
   <!-- account client -->
-  <script src="app.js?v=d27d1e3865f4"></script>
-  <script src="search.js?v=d27d1e3865f4"></script>
-  <script src="semantic.js?v=d27d1e3865f4"></script>
+  <script src="app.js?v=5b775d6107ca"></script>
+  <script src="search.js?v=5b775d6107ca"></script>
+  <script src="semantic.js?v=5b775d6107ca"></script>
   <dialog id="account-panel" aria-labelledby="account-title">
     <div class="row"><h2 id="account-title">Sign in</h2><button id="account-close" aria-label="Close account">×</button></div>
     <div id="signed-out">
       <form id="email-login">
         <input type="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required />
         <input type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="8" required />
+        <label id="save-guest" hidden><input type="checkbox" /><span></span></label>
         <button id="submit-account">Sign in</button>
       </form>
       <button id="switch-account">Create account</button>
@@ -84,13 +85,10 @@
     </div>
     <div id="signed-in" hidden>
       <p id="identity"></p>
-      <div id="merge" hidden>
-        <p>Add this browser’s guest progress to your account?</p>
-        <div class="row"><button id="combine">Merge progress</button><button id="skip">Keep separate</button></div>
-      </div>
+      <button id="combine" hidden></button>
       <div class="row"><button id="retry">Sync now</button><button id="logout">Sign out</button></div>
     </div>
     <output id="account-message" aria-live="polite"></output>
   </dialog>
-  <script src="account.js?v=d27d1e3865f4"></script>
+  <script src="account.js?v=5b775d6107ca"></script>
 </html>

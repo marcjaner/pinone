@@ -689,7 +689,7 @@ main > .hero {
 #account-panel h2, #identity { margin: 0; }
 #account-close { font-size: 26px; }
 #account-panel form { flex-direction: column; padding: 14px 0 0; border: 0; }
-#account-panel form button, #account-panel input {
+#account-panel form button, #account-panel input:not([type=checkbox]) {
   width: 100%;
   font: inherit;
   border: 1px solid var(--hairline);
@@ -702,3 +702,8 @@ main > .hero {
 
 #switch-account { margin-top: 16px; }
 #recovery { margin-bottom: 0; font-size: 15px; }
+
+#save-guest[hidden] { display: none; }
+#save-guest { gap: 9px; font-size: 16px; }
+#save-guest input { flex: none; width: 17px; height: 17px; margin: 0; }
+#combine { margin-top: 16px; text-align: left; text-decoration: underline; }

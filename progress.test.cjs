@@ -18,9 +18,9 @@ test("Guest v1 backups and resume stay separate from account progress", async ()
   p.select("alice");
   assert.equal(p.has("charge"),false);
   p.decideMerge(false);
-  assert.equal(p.offerMerge,false);
+  assert.equal(p.guestCount,0);
   p.select("bob");
-  assert.equal(p.offerMerge,true);
+  assert.equal(p.guestCount,1);
   p.visit("current");
   p.decideMerge(true);
   assert.equal(p.has("charge"),true);
@@ -59,4 +59,19 @@ test("An older request cannot undo edits or populate another account", async () 
   p.select("bob");
   assert.equal(await late,false);
   assert.equal(p.has("current"), false);
+});
+
+test("Only completed lessons missing from the account count toward import", async () => {
+  const p = setup()();
+  p.visit("charge");
+  assert.equal(p.guestCount, 0);
+  p.toggle("charge");
+  p.toggle("current");
+  assert.equal(p.guestCount, 2);
+  p.select("alice");
+  await p.sync(reply([{item:"current", value:true, changed:10}]));
+  assert.equal(p.guestCount, 1);
+  p.decideMerge(true);
+  assert.equal(p.guestCount, 0);
+  assert.deepEqual(p.snapshot().completed, ["charge","current"]);
 });

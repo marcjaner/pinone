@@ -25,7 +25,7 @@ Without configuration the site runs locally as before. For a configured build, u
 
 Apply `supabase/migrations/202612180001_progress.sql` to the target Supabase database before enabling accounts. Enable email and password with automatic confirmation. There is no email verification or password recovery. Treat email addresses as unverified usernames. Google login is disabled. Test with two accounts and two browsers before enabling production.
 
-Guest storage and v1 JSON exports remain compatible. Each account keeps a separate local cache, including after sign-out. Accepting the merge adds guest completions and uses the guest resume point only if the account has none. Annotations remain browser-local and shared across accounts on that browser. Clearing site data removes unsynced edits.
+Guest storage and v1 JSON exports remain compatible. Each account keeps a separate local cache, including after sign-out. The optional signup checkbox saves completed lessons from this browser. Returning users can import missing completions in Account. Importing adds guest completions and uses the guest resume point only if the account has none. Annotations remain browser-local and shared across accounts on that browser. Clearing site data removes unsynced edits.
 
 On sign-in, focus, reconnect, manual sync and after edits, the client reconciles completions and resume position independently. Unchecking a lesson stores an explicit false. The latest device timestamp wins per item, with server state winning ties. Incorrect device clocks can affect conflict resolution. Sync retries after one minute on error.
 

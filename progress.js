@@ -68,8 +68,9 @@ function createProgress(storage, warn, changed = () => {}) {
       records = new Map();
       if (owner) absorb(read(key()));
     },
-    get offerMerge() {
-      return !!owner && !!(guest.completed.length || guest.last) && !read(key() + ".asked");
+    get guestCount() {
+      if (owner && read(key() + ".asked")) return 0;
+      return guest.completed.filter(id => !owner || !has(id)).length;
     },
     decideMerge(accept) {
       if (!owner) return;
