@@ -16,17 +16,27 @@ const benchNames = {
   ],
 };
 function benchSearch(query) {
-  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normalize = (s) => s.toLowerCase().replace(/²/g, "2").replace(/[^a-z0-9]/g, "");
   const term = normalize(
     query.replace(/esp32|es32|micropython|wiring|pinout|example|code/gi, ""),
   );
-  if (term.length < 2) return "";
+  if (term.length < 2 || /^esp?3?$/.test(term)) return "";
   const results = benchParts.filter((part) =>
     [part.title, ...benchNames[part.id]].some((name) =>
       normalize(name).startsWith(term),
     ),
   );
-  if (!results.length) return "";
+  const queryKey = normalize(query.replace(/wiring|pinout|example|code/gi, ""));
+  const matches = hardwareGuides.filter((part) =>
+    [part.title, part.id, ...part.aliases].some((name) =>
+      normalize(name).startsWith(queryKey) ||
+      (term.length >= 3 && normalize(name).startsWith(term)),
+    ),
+  );
+  const links = matches.map((part) =>
+    `<a class="board-result" href="#parts/${part.id}">${part.title}</a>`
+  ).join("");
+  if (!results.length) return links;
   const intent = /code|micropython/i.test(query)
     ? "code"
     : /pinout/i.test(query)
@@ -51,7 +61,7 @@ function benchSearch(query) {
               )}${part.id === "breadboard" ? '<a href="#breadboard">Lesson</a>' : ""}</div>`)
       );
     })
-    .join("");
+    .join("") + links;
 }
 function benchTabs(part) {
   return [

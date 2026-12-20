@@ -346,6 +346,8 @@ function bindHardwarePreview(aside) {
 }
 
 function partPage(id) {
+  const item = hardwareGuides.find((p) => p.id === id);
+  if (item) return hardwareGuidePage(item);
   const device = benchParts.find((p) => p.id === id);
   if (device) return benchPage(device, location.hash.split("/")[2]);
   const part = parts.find((p) => p.id === id);
@@ -354,6 +356,7 @@ function partPage(id) {
     const catalog = [
       { id: "devkit", category: "Development boards", title: devkit.title },
       ...benchParts,
+      ...hardwareGuides,
       ...parts,
     ];
     main.innerHTML =

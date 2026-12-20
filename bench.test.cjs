@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const read = file => fs.readFileSync(__dirname+"/"+file+".js","utf8");
 const {benchParts,benchSearch,benchBibliography,relatedHardware,lessons,devkit,featuredHardware,chapterContents,chapters}=Function(
 [read("citations").split("let openNote")[0],
-...["lessons","advanced","figures","components","devkit","bench-basics","bench-devices","bench"].map(read),
+...["lessons","advanced","figures","components","devkit","bench-basics","bench-devices","hardware-guides","bench"].map(read),
 "const progress={has:()=>false};",
 read("app").split("const group =")[1].split("function contents()")[0].replace(/^/,"const group ="),
 "return {benchParts,benchSearch,benchBibliography,relatedHardware,lessons,devkit,featuredHardware,chapterContents,chapters}"].join("\n"))();
