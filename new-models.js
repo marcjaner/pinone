@@ -2,7 +2,7 @@
 // Geometry is built once. Each updater only moves parts or repaints a texture.
 function newHardwareShape(
   id,
-  { T, mesh, rod, box, print, label, metal, black },
+  { xray, T, mesh, rod, box, print, label, metal, black },
 ) {
   const white = 0xe7e7e7,
     graphite = 0x404040,
@@ -253,20 +253,39 @@ function newHardwareShape(
           y = 220 + t * 73;
         disc(x, y, 25, 11, 5, black);
         disc(x, y, 28, 5, 2, graphite);
-        box(200 + s * 99, y, -46, 32, 14, 9, metal);
-        box(200 + s * 111, y, -91, 8, 14, 92, metal);
-        box(200 + s * 111, y, -143, 6, 9, 15, metal);
       }
     disc(200, 220, 24, 64, 3, graphite);
     ring(200, 220, 25, 66, 2);
     const plunger = disc(200, 220, 39, 55, 33, black);
     const cap = disc(200, 220, 56, 52, 4, 0x444444);
     const lip = ring(200, 220, 57, 51, 2, 0x555555);
+    let bridge, stem, contact;
+    xray("Pressing the cap lowers a metal bridge onto both contacts.", inside => {
+      for (const sign of [-1, 1]) {
+        box(200, 220 + sign * 73, -46, 184, 14, 9, metal);
+        box(200, 220 + sign * 50, -46, 26, 46, 9, graphite);
+        disc(200, 220 + sign * 33, -36, 11, 12);
+      }
+      stem = disc(200, 220, 12, 12, 22, graphite);
+      bridge = box(200, 220, -3, 32, 90, 8, 0x888888);
+      inside("Pair A", 145, 147, -41, -1);
+      inside("Pair B", 255, 293, -41, 1);
+      contact = inside("Bridge", 200, 220, 1, 1);
+    });
+    for (const s of [-1, 1])
+      for (const y of [147, 293]) {
+        box(200 + s * 99, y, -46, 32, 14, 9, metal);
+        box(200 + s * 111, y, -91, 8, 14, 92, metal);
+        box(200 + s * 111, y, -143, 6, 9, 15, metal);
+      }
     label("Pair A", 90, 147, -45, -1);
     label("Pair B", 310, 293, -45, 1);
     label("Cap", 200, 220, 35, -1);
     return ({ pressed = false }) => {
       const travel = pressed ? 23 : 0;
+      stem.position.z = 12 - travel;
+      bridge.position.z = -3 - travel;
+      contact.z = 1 - travel;
       plunger.position.z = 39 - travel;
       cap.position.z = 56 - travel;
       lip.position.z = 57 - travel;
@@ -278,11 +297,6 @@ function newHardwareShape(
     disc(200, 185, 7, 93, 9, light);
     ring(200, 185, 11, 89, 3);
     slab(200, 278, -29, 178, 42, 19, 5, graphite);
-    for (const x of [137, 200, 263]) {
-      box(x, 315, -27, 21, 65, 6, metal);
-      box(x, 363, -27, 8, 38, 5, metal);
-      bore(x, 315, -23, 8);
-    }
     for (let i = 0; i < 11; i++) {
       const a = (-0.75 + 0.15 * i) * Math.PI;
       box(
@@ -318,11 +332,37 @@ function newHardwareShape(
     disc(200, 185, 87, 56, 4, graphite);
     ring(200, 185, 90, 54, 1, light);
     const pointer = box(200, 185, 91, 6, 42, 2, white);
+    let wiper, tip, target;
+    xray("Turning the knob slides the wiper along the resistive track.", inside => {
+      const track = mesh(new T.TorusGeometry(77, 10, 16, 96, 1.5 * Math.PI),
+        200, 185, -27, graphite);
+      track.rotation.z = -Math.PI / 4;
+      for (const sign of [-1, 1]) {
+        box(200 + sign * 61, 265, -27, 14, 62, 7, metal);
+        disc(200 + sign * 54.45, 239.45, -27, 11, 14);
+      }
+      box(200, 240, -27, 13, 110, 7, metal);
+      disc(200, 185, -21, 21, 20, graphite);
+      wiper = box(200, 185, -13, 15, 77, 8, metal);
+      tip = disc(200, 185, -12, 10, 10, 0x888888);
+      disc(200, 185, 16, 11, 54);
+      inside("Track", 123, 185, -17, -1);
+      target = inside("Wiper", 200, 185, -7, 1);
+    });
+    for (const x of [137, 200, 263]) {
+      box(x, 315, -27, 21, 65, 6, metal);
+      box(x, 363, -27, 8, 38, 5, metal);
+      bore(x, 315, -23, 8);
+    }
     label("Knob", 186, 189, 92, -1);
     label("Wiper", 200, 326, -23, 1);
     return ({ percent = 50 }) => {
       const a = (clamp(percent, 0, 100) / 100 - 0.5) * Math.PI * 1.5;
-      pointer.rotation.z = -a;
+      wiper.rotation.z = pointer.rotation.z = -a;
+      const dx = 77 * Math.sin(a), dy = 77 * Math.cos(a);
+      wiper.position.set(dx / 2, 35 + dy / 2, -13);
+      tip.position.set(dx, 35 + dy, -12);
+      target.set(dx, 35 + dy, -7);
       pointer.position.set(33 * Math.sin(a), 35 + 33 * Math.cos(a), 91);
     };
   }
@@ -366,8 +406,52 @@ function newHardwareShape(
     slab(213, 225, 54, 196, 106, 19, 5, black);
     disc(168, 225, 74, 51, 25, graphite);
     disc(222, 225, 74, 27, 25, graphite);
-    disc(168, 225, 90, 23, 11, metal);
     print("SG90", 266, 225, 65, 50, 16);
+    // Illustrative two-stage reduction. Pitch radii sum to each shaft spacing.
+    let output, wheel, pinion, drive;
+    xray("The motor turns reduction gears. The large output gear and position sensor share the horn shaft.", inside => {
+      function gear(x, z, teeth, color) {
+        const profile = new T.Shape();
+        for (let i = 0; i < teeth; i++) {
+          for (const [phase, offset] of [[-0.32, -1.9], [-0.14, 1.7], [0.14, 1.7], [0.32, -1.9]]) {
+            const a = (i + phase) * 2 * Math.PI / teeth;
+            const r = 1.5 * teeth + offset;
+            const method = !i && phase === -0.32 ? "moveTo" : "lineTo";
+            profile[method](r * Math.cos(a), r * Math.sin(a));
+          }
+        }
+        if (teeth > 10) for (let i = 0; i < 5; i++) {
+          const a = i * 2 * Math.PI / 5;
+          const hole = new T.Path();
+          hole.absarc(0.86 * teeth * Math.cos(a), 0.86 * teeth * Math.sin(a),
+            teeth * 0.22, 0, Math.PI * 2);
+          profile.holes.push(hole);
+        }
+        return mesh(new T.ExtrudeGeometry(profile, {
+          depth: 10, bevelSize: 0.45, bevelThickness: 0.6, bevelSegments: 1,
+        }), x, 225, z, color);
+      }
+      disc(270, 225, -19, 34, 96);
+      for (const z of [-64, 26]) disc(270, 225, z, 35, 7, graphite);
+      disc(270, 225, 42, 6, 28, black);
+      disc(168, 225, 0, 33, 38, graphite);
+      disc(168, 225, 19, 27, 6);
+      disc(168, 225, 54, 10, 66, 0x777777);
+      disc(222, 225, 58, 5, 47, black);
+      disc(222, 225, 58, 10, 16, graphite);
+      slab(213, 225, -79, 177, 88, 6, 5, graphite);
+      box(168, 225, -71, 46, 35, 10);
+      for (const x of [153, 168, 183]) box(x, 225, -46, 5, 6, 56, metal);
+      drive = gear(270, 41, 8, graphite);
+      wheel = gear(222, 41, 24, 0xaaaaaa);
+      pinion = gear(222, 66, 8, graphite);
+      output = gear(168, 66, 28, white);
+      inside("Gears", 138, 211, 76, -1);
+      inside("Sensor", 146, 225, 10, -1);
+      inside("Motor", 280, 225, 18, 1);
+      inside("Board", 262, 256, -76, 1);
+    });
+    disc(168, 225, 90, 23, 11, metal);
     for (let i = 0; i < 3; i++) {
       const dx = i * 7;
       cable(
@@ -416,7 +500,10 @@ function newHardwareShape(
     label("Case", 276, 266, 64, 1);
     label("Cable", 158, 347, -55, -1);
     return ({ angle = 90 }) => {
-      horn.rotation.z = ((90 - clamp(angle, 0, 180)) * Math.PI) / 180;
+      output.rotation.z = horn.rotation.z = ((90 - clamp(angle, 0, 180)) * Math.PI) / 180;
+      wheel.rotation.z = -output.rotation.z * 28 / 8;
+      pinion.rotation.z = wheel.rotation.z + Math.PI / 8;
+      drive.rotation.z = -wheel.rotation.z * 24 / 8 + Math.PI / 8;
     };
   }
   if (id === "ultrasonic") {

@@ -65,13 +65,42 @@ function hardwareModel(host, part) {
     m.material.map.anisotropy = 4;
   }
   function label(title, x, y, z, side, id, layer = "all") {
+    const point = new T.Vector3(x - 200, 220 - y, z);
     labels.push({
       title,
-      point: new T.Vector3(x - 200, 220 - y, z),
+      point,
       side,
       id,
       layer,
     });
+    return point;
+  }
+
+  // Parts built before this call form the shell. Later parts stay solid.
+  let setXray;
+  function xray(description, build) {
+    const shell = root.children.filter(m => m.isMesh);
+    const start = root.children.length;
+    build((title, x, y, z, side) => label(title, x, y, z, side, null, "xray"));
+    const internals = root.children.slice(start);
+    setXray = enabled => {
+      for (const m of shell) {
+        const mat = m.material;
+        if (mat.map) {
+          m.visible = !enabled;
+          continue;
+        }
+        mat.transparent = enabled;
+        mat.depthWrite = !enabled;
+        mat.opacity = enabled ? 0.085 : 1;
+        mat.needsUpdate = true;
+      }
+      for (const m of internals) m.visible = enabled;
+      tool("xray").setAttribute("aria-pressed", enabled);
+      canvas.setAttribute("aria-label", part.title +
+        (enabled ? " simplified X-ray. " + description : " 3D model.") +
+        " Drag or use arrow keys to rotate.");
+    };
   }
   const lid = new T.Group(),
     demo = new T.Group();
@@ -231,7 +260,7 @@ function hardwareModel(host, part) {
     label("Button", 47, 258, 24, -1, "switch", "demo");
     label("Light", 354, 85, 28, 1, null, "demo");
   } else if (part.initial) {
-    updatePart = newHardwareShape(part.id, { T, mesh, rod, box, print, label, metal, black });
+    updatePart = newHardwareShape(part.id, { xray, T, mesh, rod, box, print, label, metal, black });
     updatePart(part.initial);
   } else
     componentShape(part.id, { T, mesh, rod, box, print, label, metal, black });
@@ -239,7 +268,8 @@ function hardwareModel(host, part) {
     `<button data-tool="${key}" aria-label="${title}" title="${title}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
   host.innerHTML = `<div class="model-tools">
     <div role="group" aria-label="View">${["Angled", "Front", "Profile"].map((name) => `<button data-view="${name}">${name}</button>`).join("")}</div>
-    <div><button data-tool="labels" aria-pressed="true">Labels</button>
+    <div>${setXray ? '<button data-tool="xray" aria-pressed="false">X-ray</button>' : ""}
+    <button data-tool="labels" aria-pressed="true">Labels</button>
     ${iconButton("home", "Reset view", "M4 10a8 8 0 1 1 2 8 M4 4v6h6")}</div>
     </div>
     <div class="stage"><svg aria-hidden="true"></svg></div>
@@ -275,6 +305,7 @@ function hardwareModel(host, part) {
   }
   let zoom = 1,
     visible = true,
+    showingXray = false,
     mode = "Overview",
     inside = false,
     selected,
@@ -312,11 +343,11 @@ function hardwareModel(host, part) {
       ? ["demo"]
       : board
         ? ["parts", inside ? "inside" : "closed"]
-        : ["all"];
+        : [showingXray ? "xray" : "all"];
     const columns = [[], []];
     let markup = "";
     // At grazing angles a front-face label would point through another part.
-    if (Math.abs(root.rotation.x) > 1.02 || Math.abs(root.rotation.y) > 1.04) {
+    if (!showingXray && (Math.abs(root.rotation.x) > 1.02 || Math.abs(root.rotation.y) > 1.04)) {
       lines.replaceChildren();
       for (const l of labels) l.el.hidden = true;
       tool("labels").disabled = true;
@@ -395,6 +426,8 @@ function hardwareModel(host, part) {
   }
   presets.forEach((b) => (b.onclick = () => setView(b.dataset.view)));
   function reset() {
+    showingXray = false;
+    setXray?.(false);
     zoom = 1;
     visible = true;
     setView("Angled");
@@ -496,6 +529,11 @@ function hardwareModel(host, part) {
   tool("plus").onclick = () => magnify(Math.round((zoom + 0.2) * 100) / 100);
   tool("scale").onclick = () => magnify(1);
   tool("home").onclick = reset;
+  if (setXray) tool("xray").onclick = () => {
+    showingXray = !showingXray;
+    setXray(showingXray);
+    render();
+  };
   tool("labels").onclick = () => {
     visible = !visible;
     render();

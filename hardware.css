@@ -575,3 +575,8 @@ html {
     display: block;
   }
 }
+@container (max-width: 345px) {
+  .library .model-tools:has([data-tool="xray"]) button {
+    padding-inline: 3px;
+  }
+}
