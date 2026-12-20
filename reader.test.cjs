@@ -41,6 +41,7 @@ test("Reports persist only the explicit passage, page and time",async()=>{
 test("AI gets context as data, and no request stores it as feedback",async()=>{
   for(const action of ["explain","simpler","example"]) {
     const r=await request({action},null,async messages=>{
+      assert.match(messages[0].content,/up to 60 words/);
       assert.deepEqual(JSON.parse(messages[1].content),{context:base.context,selected:base.passage});
       return "One tick for each bit.";
     });
@@ -75,7 +76,16 @@ test("Hetzner HTTP service handles reports and forwards only the selection conte
   assert.deepEqual(await (await post(base)).json(),{answer:"A regular beat."});
   assert.equal(calls[0].url,"https://openrouter.ai/api/v1/chat/completions");
   assert.equal(calls[0].options.headers.Authorization,"Bearer test-only");
-  assert.equal(JSON.parse(calls[0].options.body).model,"openai/gpt-4o-mini");
+  assert.equal(JSON.parse(calls[0].options.body).model,"openai/gpt-6-luna");
+  assert.equal(JSON.parse(calls[0].options.body).max_tokens,200);
   await assert.rejects(generate([],{},send),/Missing AI credentials/);
   assert.equal(calls.length,1);
+});
+
+test("Reading answers stop at 60 words and prefer complete sentences", async () => {
+  const answer = async text => (await (await request({},null,async()=>text)).json()).answer;
+  const sixty = "word ".repeat(59) + "word";
+  assert.equal(await answer(sixty),sixty);
+  assert.equal(await answer(sixty + " extra"),sixty + "…");
+  assert.equal(await answer("One sentence. " + sixty),"One sentence.");
 });

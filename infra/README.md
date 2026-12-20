@@ -63,7 +63,7 @@ Verify login and progress sync from the deployed site. For a failed configuratio
 
 ## Reading service
 
-On the VM, edit the existing private file with `sudo nano /srv/pinone/.env`. Add one line named `OPENROUTER_API_KEY` followed by an equals sign and the key. Keep permissions at 600. Never paste the key into chat, a shell command or the Netlify build. Optionally set `READING_MODEL` to override `openai/gpt-4o-mini`. Use a dedicated key with a spending cap. The gateway throttles requests by IP but the public site key does not identify a user.
+On the VM, edit the existing private file with `sudo nano /srv/pinone/.env`. Add one line named `OPENROUTER_API_KEY` followed by an equals sign and the key. Keep permissions at 600. Never paste the key into chat, a shell command or the Netlify build. Optionally set `READING_MODEL` to override `openai/gpt-6-luna`. Use a dedicated key with a spending cap. The gateway throttles requests by IP but the public site key does not identify a user.
 
 Install compose.yaml, gateway.conf.template, reading.mjs and reading-server.mjs together in /srv/pinone. From that directory run `docker compose config --quiet`, then `docker compose up -d --no-deps --force-recreate reading gateway`. Only the gateway exposes HTTPS. For key changes recreate just reading. Without the provider key, reports still work and the browser falls back to authored terms.
 

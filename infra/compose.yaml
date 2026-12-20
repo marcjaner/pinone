@@ -57,7 +57,7 @@ services:
     command: ["node", "/app/reading-server.mjs"]
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      READING_MODEL: ${READING_MODEL:-openai/gpt-4o-mini}
+      READING_MODEL: ${READING_MODEL:-openai/gpt-6-luna}
     volumes:
       - ./reading.mjs:/app/reading.mjs:ro
       - ./reading-server.mjs:/app/reading-server.mjs:ro
