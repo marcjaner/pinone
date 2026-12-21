@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Electric charge · Pin One</title>
+<style>
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("../files/source-sans-3-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 900;
+  }
+  body {
+    --ink: #515151;
+    --secondary: #707070;
+    --hairline: #dedede;
+    margin: 0;
+    background: white;
+    color: var(--ink);
+  }
+  svg {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  text {
+    stroke: none;
+    fill: currentColor;
+    text-anchor: middle;
+    font: 550 17px "Source Sans 3", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum text { font-size: 19px }
+  .operator text { font-weight: 400; fill: var(--secondary) }
+</style>
+<main></main>
+<script src="../figures.js"></script>
+<script>
+(() => {
+  const stage = document.querySelector("main");
+  const centers = [96, 304];
+  const column = (side, i) => centers[side] + 26 * (i - 2);
+  const mix = (a, b, u) => a + (b - a) * u;
+  const layer = (opacity, body) => opacity > 0 ? `<g opacity="${opacity}">${body}</g>` : "";
+  const ring = (x, y, r, opacity) => layer(opacity,
+    `<circle cx="${x}" cy="${y}" r="${r}" stroke-width=".75" stroke="var(--secondary)"/>`);
+  const charge = (side, n) => n ? (side ? "−" : "+") + n + "e" : "0";
+
+  window.draw = (seconds) => {
+    const t = seconds - 24;
+    const ease = (a, b, time = t) => {
+      const u = Math.max(0, Math.min(1, (time - a) / (b - a)));
+      return u * u * (3 - 2 * u);
+    };
+    const cue = (a, b, c, d) => ease(a, b) * (1 - ease(c, d));
+    const flights = [ease(14.55, 17.65), ease(41.55, 44.65)];
+    const landed = flights.filter(u => u === 1).length;
+    const flying = flights.some(u => u > 0 && u < 1);
+    const shift = 13 * ease(14.65, 16.25);
+    const leftFocus = cue(18, 18.7, 24.9, 25.9);
+    const rightFocus = cue(25.9, 26.65, 31.7, 32.7);
+    const emphasis = [cue(22.7, 23.45, 24.9, 25.9) + cue(45, 45.5, 46.5, 47),
+                      cue(29.3, 30, 31.7, 32.7) + cue(47, 47.5, 48.6, 49.2)];
+
+    // The pair of rows on the receiver settles lower to make room above it.
+    function object(side) {
+      const x = centers[side];
+      const offset = side * shift;
+      const focus = side ? rightFocus : leftFocus;
+      const frame = `<rect x="${x - 74}" y="35" width="148" height="94" rx="3"
+        fill="#fafafa" stroke="var(--secondary)" stroke-opacity="${.48 + .45 * focus}"
+        stroke-width="${.65 + .35 * focus}"/>`;
+      const rows = repeat(2, row => repeat(5, i => {
+        if (!side && row && i >= 3) return "";
+        return particle(column(side, i), 69 + offset + row * 26, !row);
+      }));
+      return frame + rows;
+    }
+
+    // Cross the gap before climbing, then approach the spare row horizontally.
+    // The farther slot fills first so the next arrival has a clear path.
+    function electron(i) {
+      const u = flights[i];
+      const start = column(0, 4 - i);
+      const end = column(1, 1 - i);
+      const x = mix(start, end, u);
+      const y = 95 - 39 * ease(169, 231, x);
+      const track = i ? cue(39.6, 40.25, 44.7, 45.35) :
+        cue(12, 12.65, 17.65, 18.25) + cue(26, 26.7, 29.6, 30.5);
+      const clearance = i ? 1 : ease(19, 26, Math.abs(mix(column(0, 3), column(1, 0), flights[1]) - start));
+      const vacancy = layer(clearance * ease(0, 20, x - start),
+        `<circle cx="${start}" cy="95" r="9" stroke="var(--secondary)"
+          stroke-opacity="${.55 + .45 * leftFocus}" stroke-width="1" stroke-dasharray="2 2.71"/>`);
+      const inspect = i ? 0 : cue(18, 18.6, 20.4, 21.3);
+      return vacancy + ring(start, 95, 12, inspect) + ring(x, y, 12, track) +
+        particle(x, y, false);
+    }
+
+    // Keep the hair on the left throughout the transfer and the return to full scale.
+    function balloonScene(clock, closing) {
+      const lifted = ease(1.3, 3.8, clock);
+      const x = 253 + 34 * lifted;
+      const y = 131 - 28 * lifted;
+      const hair = repeat(19, i => {
+        const f = i / 18;
+        const root = 72 + 119 * f;
+        const bend = lifted * Math.sin(Math.PI * (.1 + .83 * f));
+        const tip = root + 35 + 42 * bend;
+        const height = 179 - 14 * Math.sin(i * 1.8) - 80 * bend;
+        return path(`M${root-28} 232 Q${root-9} ${151+12*f} ${tip} ${height}`,
+          `stroke-width="${i%3===0?2:1.05}" stroke="${i%3===0?'#515151':'#858585'}"`);
+      });
+      const balloon = `<g transform="translate(${x} ${y}) rotate(12)">
+        <path d="M0 65 C-7 84 22 86 13 143" stroke-width="1"/>
+        <path d="M0 57 l-5 9 h10 Z" fill="#ddd"/>
+        <path d="M0 59 C-18 59 -51 24 -51 -9 A51 48 0 0 1 51 -9 C51 24 18 59 0 59Z" fill="#eee"/>
+        <path d="M-36 -16 Q-32 -36 -12 -42" stroke="white" stroke-width="6"/>
+      </g>`;
+      const signs = closing ? layer(ease(3.9,4.6,clock),
+        particle(188,82,true) + particle(253,102,false)) : "";
+      const question = closing ? 0 : ease(4.5,5.25,clock);
+      return layer(1-question,txt(200,29,closing ? "Opposite charges attract" : "Electric charge")) +
+        layer(question,txt(200,29,"Which object becomes positive?")) + hair + balloon + signs;
+    }
+    const names = txt(96,24,"Hair") + txt(304,24,"Balloon");
+    if (t < 12) {
+      const expand = ease(-14,-11.8);
+      const split = ease(6.6,8.35);
+      const cx = mix(145,96,split);
+      const positive = ease(-12.2,-11.5);
+      const negative = ease(-4,-3.4);
+      const row = (sign, y, appear) => repeat(5, i =>
+        layer(i===2 ? appear : ease((sign?-11.6:-3)+.56*Math.abs(i-2), (sign?-11:-2.5)+.56*Math.abs(i-2)),
+          particle(cx + (i-2)*26, y, sign)));
+      const frame = `<rect x="${cx-74}" y="35" width="148" height="94" rx="3"
+        fill="#fafafa" stroke="#707070" stroke-opacity=".48" stroke-width=".65"/>`;
+      const hair = txt(cx,24,"Hair") + frame + row(true,69,positive) + row(false,95,negative);
+      const annotation = (y, label, sign, opacity) => layer(opacity,
+        path(`M224 ${y}H242`, 'stroke="#aaa" stroke-width="1"') +
+        txt(310,y-1,label) + `<g class="operator">${txt(310,y+18,sign)}</g>`);
+      const intro = layer(1-ease(-14,-12.3),balloonScene(t+24,false)) +
+        layer(expand, `<g transform="translate(145 82) scale(${.18+.82*expand}) translate(-145 -82)">${hair}</g>`) +
+        annotation(65,"Proton","Positive charge",cue(-9.2,-8.7,1.3,2)) +
+        annotation(105,"Electron","Negative charge",cue(-4,-3.5,1.3,2)) +
+        layer(cue(3.5,4.3,10.6,11.3),txt(cx,155,"Neutral")) +
+        layer(ease(8,9),txt(304,24,"Balloon")+object(1)+layer(1-ease(10.6,11.3),txt(304,155,"Neutral"))) +
+        layer(ease(11.3,12),txt(96,155,"0")+txt(304,155,"0"));
+      stage.innerHTML = svg("Electric charge. A balloon lifts hair. In the model, five protons and five electrons balance.",intro,225,400);
+      return;
+    }
+    const visible = ease(9.8, 10.6) * (1 - ease(14.35, 14.75) + ease(17.55, 18.1)
+      - ease(41.35, 41.75) + ease(44.55, 45.1));
+    const labels = repeat(2, side => {
+      const x = centers[side];
+      const size = 1 + .14 * emphasis[side];
+      return `<g transform="translate(${x} 155) scale(${size})">${txt(0, 0, charge(side, landed))}</g>`;
+    });
+
+    // Bring a copy of each measured charge into the sum, retaining its source.
+    function equation(start) {
+      const terms = repeat(2, side => {
+        const a = start + side * .48;
+        const u = ease(a, a + 1.15);
+        const x = mix(centers[side], side ? 211 : 141, u);
+        const y = mix(155, 195, u);
+        const term = charge(side, landed);
+        return layer(ease(a + .42, a + .78), txt(x, y, side ? "(" + term + ")" : term));
+      });
+      const operators = layer(ease(start + .75, start + 1.3), txt(172, 195, "+")) +
+        layer(ease(start + 1.65, start + 2.15), txt(248, 195, "="));
+      return `<g class="sum">${terms}<g class="operator">${operators}</g>
+        ${layer(ease(start + 2.15, start + 2.8), txt(278, 195, "0 C"))}</g>`;
+    }
+
+    const description = flying
+      ? "One electron in transit from left to right. Total charge zero."
+      : `Left charge ${charge(0, landed)}, right charge ${charge(1, landed)}. Total charge zero.`;
+    stage.innerHTML = svg(description,
+      layer(1-ease(51.5,52.3), names + object(0) + object(1) + electron(0) + electron(1) +
+      layer(visible, labels) +
+      layer(cue(22,22.55,32,32.6),txt(96,182,"Positive")) +
+      layer(cue(26,26.55,32,32.6),txt(304,182,"Negative")) +
+      layer(cue(39.8,40.5,44.7,45.1),txt(200,195,"Total charge?")) +
+      layer(1 - ease(38.85, 39.55), equation(33)) +
+      equation(48.65)) + layer(ease(52.3,53),balloonScene(t-52,true)), 225, 400);
+  };
+  document.fonts.load('550 17px "Source Sans 3"');
+  window.draw(0);
+})();
+</script>
+</html>

@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pin One · Breadboard</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900}
+html,body{margin:0;background:white;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas width="1920" height="1080" aria-label="Two five-socket spring contacts stop at the centre trench. A removable jumper connects them."></canvas>
+<script>
+'use strict'
+const c=document.querySelector('canvas').getContext('2d')
+const ink='#515151', secondary='#707070', hairline='#dedede'
+const clamp=x=>Math.min(1,Math.max(0,x))
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+const pitch=134
+// Coordinates in hole pitches. The viewing direction stays fixed through the disassembly.
+function project([x,y,z]){return [960+pitch*x+26*y,600+88*y-105*z]}
+function layer(alpha,paint){
+  if(alpha<=0)return
+  c.save();c.globalAlpha*=alpha;paint();c.restore()
+}
+function path(points){
+  c.beginPath()
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+}
+function face(vertices,fill,edge=fill,width=1){
+  path(vertices.map(project));c.closePath()
+  c.fillStyle=fill;c.fill()
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke()}
+}
+function line(points,color,width){
+  path(points);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+}
+function gradient(x,y,u,v,stops){
+  const g=c.createLinearGradient(x,y,u,v)
+  stops.forEach(([at,color])=>g.addColorStop(at,color))
+  return g
+}
+function label(s,x,y,size=48,color=ink){
+  c.font='550 '+size+'px Source, sans-serif'
+  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
+}
+function ellipse(x,y,rx,ry,color,width=0){
+  c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2)
+  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+  else{c.fillStyle=color;c.fill()}
+}
+const banks=[[-6,-5,-4,-3,-2],[2,3,4,5,6]]
+const holes=banks.flat()
+function rectangle(x,y,z,w,d){
+  return [[x-w,y-d,z],[x+w,y-d,z],[x+w,y+d,z],[x-w,y+d,z]]
+}
+function housing(lift){
+  // Rotate the cover away about its rear edge as it rises.
+  const a=lift*.43,cos=Math.cos(a),sin=Math.sin(a)
+  function turn([x,y,z]){
+    return [x,(y+7)*cos-z*sin-7-2*lift,(y+7)*sin+z*cos+5*lift]
+  }
+  const panel=(v,...style)=>face(v.map(turn),...style)
+  const top=.54
+  panel(rectangle(0,0,.03,1.52,8),'#d0d0d0')
+  for(const side of [-1,1]){
+    const x=side*1.52
+    panel([[x,-8,.03],[x,8,.03],[x,8,.44],[x,-8,.44]],side<0?'#aaa':'#bbb')
+    panel([[x,-8,.44],[x,8,.44],[x+side*.1,8,top],[x+side*.1,-8,top]],side<0?'#ddd':'#fff')
+    panel(rectangle(side*4.18,0,top,2.56,8),'#f2f2f2',hairline,2)
+  }
+  for(let row=-7;row<=7;row++){
+    for(const x of holes){
+      const rim=rectangle(x,row,top,.257,.257)
+      const bore=rectangle(x,row,top-.10,.169,.169)
+      panel(rim,'#fff','#d4d4d4',2)
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4
+        panel([rim[j],rim[k],bore[k],bore[j]],['#aaa','#ddd','#fff','#c4c4c4'][j])
+      }
+      panel(bore,ink,'#777')
+    }
+    const [x,y]=project(turn([0,row,top-.10]))
+    label(String(15+row),x,y,40,ink)
+  }
+}
+function clip(bank,row,pinHeight){
+  const mid=bank[2],left=mid-2.37,right=mid+2.37
+  const [u,v]=project([mid,row,-.45])
+  // A continuous folded channel joins all five opposing spring pairs.
+  face(rectangle(mid,row,-.44,2.37,.31),'#929292','#777',1.5)
+  for(const side of [-1,1]){
+    const y=row+side*.31
+    const wall=(z1,z2)=>[[left,y,z1],[right,y,z1],[right,y,z2],[left,y,z2]]
+    face(wall(-.44,-.22),side<0?'#888':'#bbb','#777',1.5)
+    for(const x of bank){
+      const [cx,cy]=project([x,row,0])
+      const metal=gradient(cx,cy-43,cx,cy+74,[
+        [0,'#fafafa'],[.17,'#b5b5b5'],[.32,'#777'],[.48,'#aaa'],
+        [.64,'#f9f9f9'],[.86,'#aaa'],[1,'#888']])
+      // Curved stamped fingers narrow at the throat, then flare at the mouth.
+      const profile=[]
+      for(let j=0;j<=24;j++){
+        const q=j/24
+        const d=.31-.255*Math.sin(q*Math.PI*.92)**2-.074*q
+        profile.push([row+side*d,-.23+.46*q,.342-.045*q])
+      }
+      const edge=sign=>profile.map(([y,z,w])=>[x+sign*w,y,z])
+      face([...edge(-1),...edge(1).reverse()],side<0?'#929292':metal,'#686868',1.7)
+      const [fy,fz,w]=profile.at(-1)
+      face(rectangle(x,fy,fz,w,.034),'#fff','#777',1.2)
+      line(edge(-1).map(project),'#fafafa',2)
+    }
+    if(side<0 && row===0 && pinHeight<6.2){
+      const [x,y]=project([mid,0,pinHeight+.67])
+      const end=project([mid,0,pinHeight-.19])
+      const metal=gradient(x-9,y,x+9,y,[[0,'#777'],[.35,'#eee'],[.75,'#aaa'],[1,'#666']])
+      line([[x,y],end],metal,18)
+    }
+    if(side>0){
+      face(wall(-.44,-.235),gradient(u-320,v,u+320,v,[
+        [0,'#999'],[.17,'#d7d7d7'],[.43,'#aaa'],[.75,'#e1e1e1'],[1,'#999']]),'#777',1.5)
+      line(wall(-.235,-.235).slice(0,2).map(project),'#eee',2)
+    }
+  }
+}
+function contacts(focus,reveal,pinHeight){
+  for(let row=-6;row<=6;row++){
+    for(const bank of banks){
+      const alpha=row===0?(bank===banks[0]?1:reveal):.34*(1-focus)
+      layer(alpha,()=>{
+        const [x,y]=project([bank[2],row,-.76])
+        layer(.19,()=>{
+          c.filter='blur(12px)'
+          c.beginPath();c.rect(x-380,y-70,760,140);c.clip()
+          c.beginPath();c.rect(x-380,y-70,760,140);c.clip()
+          ellipse(x,y,326,23,ink)
+        })
+        clip(bank,row,pinHeight)
+      })
+    }
+  }
+}
+function ring(x,z,opacity){
+  layer(opacity,()=>{
+    const [u,v]=project([x,0,z])
+    ellipse(u,v,55,39,'white',12)
+    ellipse(u,v,55,39,ink,6)
+  })
+}
+// Sweep a round insulated wire along a bent centreline, with bare insertion ends.
+function jumperPoints(h){
+  const points=[[-4,0,h+.64],[-4,0,h+1.93]]
+  for(const side of [-1,1]){
+    for(let i=0;i<=40;i++){
+      const a=Math.PI/2*(side<0?i/40:1-i/40)
+      points.push([side*(3.25+.75*Math.cos(a)),0,h+1.93+.75*Math.sin(a)])
+    }
+  }
+  points.push([4,0,h+.64])
+  return points.map(project)
+}
+function jumper(h){
+  const p=jumperPoints(h)
+  c.lineCap='butt'
+  line(p,'#494949',46)
+  line(p.map(([x,y])=>[x-2,y-2]),'#616161',39)
+  line(p.map(([x,y])=>[x-7,y-8]),'#777',13)
+  line(p.map(([x,y])=>[x-9,y-10]),'#909090',4)
+  c.lineCap='round'
+}
+function trace(points,progress){
+  if(progress<=0)return
+  const lengths=points.slice(1).map(([x,y],i)=>Math.hypot(x-points[i][0],y-points[i][1]))
+  let remaining=progress*lengths.reduce((a,b)=>a+b,0)
+  const part=[points[0]]
+  for(let i=0;i<lengths.length;i++){
+    if(!lengths[i])continue
+    const [x,y]=points[i], [u,v]=points[i+1],q=clamp(remaining/lengths[i])
+    part.push([x+(u-x)*q,y+(v-y)*q])
+    remaining-=lengths[i]
+    if(remaining<=0)break
+  }
+  line(part,'white',16);line(part,ink,7)
+  const [x,y]=part.at(-1)
+  ellipse(x,y,15,15,'white');ellipse(x,y,10,10,ink)
+}
+function cutaway(t){
+  const ease=(a,b)=>smooth((t-a)/(b-a))
+  const during=(a,b,d,e)=>ease(a,b)*(1-ease(d,e))
+
+  c.lineJoin='round';c.lineCap='round'
+  const height=7*(1-ease(31,35.9))
+  const lift=ease(5.45,8.85)
+  if(lift>0)contacts(ease(6,9),1-.85*during(7,9,23,25),height)
+  layer(1-ease(6.1,8.55),()=>housing(lift))
+  ring(-5,.54,1-ease(5,5.45))
+  ring(5,.54,during(.05,.45,5,5.45))
+  layer(during(9,9.7,15.2,16),()=>{
+    for(let i=0;i<5;i++){
+      const x=project([i-6,0,0])[0]
+      layer(ease(10+i*.69,10.5+i*.69),()=>{
+        label(String(i+1),x,445,44)
+        line([[x,485],[x,548]],'#aaa',2)
+      })
+    }
+    label('Metal clip',424,813)
+    line([[424,695],[424,762]],secondary,2)
+  })
+  layer(during(16,16.5,22,23),()=>{
+    trace([[155,689],[741,689]],ease(16.4,20))
+    layer(ease(19.8,20.5),()=>{
+      line([[741,568],[741,721]],ink,4)
+      label('End of clip',741,781)
+    })
+  })
+  const gap=Math.max(during(25,26,30,31),ease(49,50))
+  layer(gap,()=>{
+    for(const x of [741,1179])line([[x,690],[x,765]],secondary,3)
+    line([[741,743],[1179,743]],secondary,3)
+    label('Gap',960,810)
+  })
+  if(height<6.2)jumper(height)
+  layer(during(33.7,34.8,36.8,37.5),()=>label('Jumper',960,207))
+  const route=[project([-5,0,.19]),[290,654],[424,654],...jumperPoints(0),[1496,654],[1630,654],project([5,0,.19])]
+  layer(during(37,37.5,45.9,46.4),()=>trace(route,ease(37.2,44.7)))
+  const ends=ease(47,48.5)
+  ring(-5,.20,ends);ring(5,.20,ends)
+  for(const side of [-1,1]){
+    layer(ends,()=>trace([[960+side*670,666],[960+side*219,666]],ease(48,50.4)))
+  }
+}
+function box(x,y,w,h,r,fill,edge,width=2){
+  c.beginPath();c.roundRect(x,y,w,h,r)
+  c.fillStyle=fill;c.fill()
+  if(edge){c.lineWidth=width;c.strokeStyle=edge;c.stroke()}
+}
+function wire(points,width=19){
+  line(points,'white',width+6);line(points,ink,width)
+  line(points.map(([x,y])=>[x-2,y-3]),'#999',width*.26)
+}
+function socket(x,y,p){
+  box(x-.25*p,y-.25*p,.5*p,.5*p,.05*p,'#bbb','#fff',1.5)
+  path([[x-.25*p,y+.25*p],[x+.25*p,y+.25*p],[x+.25*p,y-.25*p]])
+  c.fillStyle='#ddd';c.fill()
+  box(x-.16*p,y-.16*p,.32*p,.32*p,.03*p,ink)
+}
+function lamp(x,y,r,on){
+  if(on){
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6
+      line([1.23,1.56].map(k=>[x+k*r*Math.cos(a),y+k*r*Math.sin(a)]),ink,5)
+    }
+  }
+  if(on){
+    const glow=c.createRadialGradient(x,y,r*.75,x,y,r*1.8)
+    glow.addColorStop(0,'#fff');glow.addColorStop(1,'#ffffff00')
+    ellipse(x,y,r*1.8,r*1.8,glow)
+  }
+  const lens=c.createRadialGradient(x-r*.32,y-r*.42,r*.04,x,y,r)
+  for(const [v,col] of [[0,'#fff'],[.36,'#eee'],[.78,'#bbb'],[.93,'#999'],[1,'#ddd']])lens.addColorStop(v,col)
+  ellipse(x,y,r,r,on?'#fff':lens)
+  ellipse(x,y,r,r,ink,4)
+  ellipse(x-r*.28,y-r*.35,r*.23,r*.14,'white')
+  if(on)ellipse(x,y,r*.76,r*.76,'#eee',4)
+}
+// Orthographic camera. Rotate around the board normal, then pitch the face
+// toward the viewer. Project the base, channel and socket bevels separately.
+function turntable(t){
+  const u=smooth(t/1.03)
+  const angle=.76*(1-u), tilt=.94*(1-u)
+  const ca=Math.cos(angle),sa=Math.sin(angle)
+  const ct=Math.cos(tilt),st=Math.sin(tilt)
+  const scale=25-2.7*Math.sin(Math.PI*u)
+  function plane(z,paint){
+    c.save()
+    c.translate(690,437.5-z*st)
+    c.transform(ca,sa*ct,-sa,ca*ct,0,0)
+    c.scale(scale,scale)
+    paint()
+    c.restore()
+  }
+  const shade=c.createRadialGradient(690,517,10,690,517,476)
+  shade.addColorStop(0,'#0003');shade.addColorStop(1,'#0000')
+  c.save();c.translate(690,517);c.scale(1,.57);c.translate(-690,-517)
+  ellipse(690,517,476,476,shade);c.restore()
+  for(let z=-68;z<0;z+=2)plane(z,()=>{
+    box(-10.7,-15.5,21.4,31,.52,z<-62?'#999':'#bcbcbc','#aaa',.07)
+  })
+  plane(0,()=>{
+    box(-10.7,-15.5,21.4,31,.52,'#eee','#bbb',.08)
+    box(-1.35,-15.05,2.7,30.1,.2,gradient(-1.35,0,1.35,0,[[0,'#999'],[.17,'#ddd'],[1,'#ccc']]))
+    for(const s of [-1,1]){
+      for(const k of [7.2,9.68])line([[k*s,-15],[k*s,15]],'#aaa',.09)
+      for(const k of [8,9])label(k===8?'+':'−',s*k,-15.35,.8)
+    }
+    for(let n=1;n<=30;n++){
+      const v=n-15.5
+      for(const h of holes.concat(n%6?[-9,-8,8,9]:[])){
+        box(h-.25,v-.25,.5,.5,.05,'#c7c7c7','white',.055)
+        box(h-.16,v-.16,.32,.32,.03,ink)
+      }
+      if(n%5===0)label(String(n),0,v,.73)
+    }
+  })
+}
+function overview(t){
+  const step=(a,b)=>smooth((t-a)/(b-a))
+  const zoom=step(4,5)
+  const p=25+109*zoom, x=690+270*zoom, y=425+40.8*zoom
+  const X=i=>x+p*i,Y=i=>y+p*(i-15)
+  const tilt=step(4.23,5)
+  const blend=step(4.78,5)
+  if(t<1.03)turntable(t)
+  layer(step(.82,1.03)*(1-blend),()=>{
+  c.translate(960,465.8)
+  c.transform(1,0,26/134*tilt,1-(1-88/134)*tilt,0,0)
+  c.translate(-960,-465.8)
+  c.save()
+  c.shadowBlur=23;c.shadowColor='#0002';c.shadowOffsetY=12
+  box(X(-10.7),Y(0),21.4*p,31*p,13,'#eee','#bbb')
+  c.restore()
+  box(X(-1.35),Y(.45),2.7*p,30.1*p,5,'#ddd')
+  for(const s of [-1,1]){
+    for(const k of [8,9]){
+      const u=X(s*k)
+      layer(step(3,3.3)*(1-step(3.9,4.2)),()=>box(u-p*.39,Y(1)-p*.4,p*.78,p*29.8,8,'#ccc',ink,3))
+      for(let j=0;j<30;j++)if(j%6!==5)socket(u,Y(j+1),p)
+      label(k===8?'+':'−',u,Y(.15),p*.8)
+    }
+    line([[X(s*7.2),Y(.1)],[X(s*7.2),Y(30.9)]],'#bbb',2)
+    line([[X(s*9.68),Y(.7)],[X(s*9.68),Y(30.3)]],secondary,2)
+  }
+  for(let n=1;n<=30;n++){
+    if(Y(n)<-40||Y(n)>930)continue
+    for(const h of holes)socket(X(h),Y(n),p)
+    if(n%5===0||zoom>.6)label(String(n),x,Y(n),Math.min(46,p*.73))
+  }
+  layer(step(3.18,3.4)*(1-step(3.88,4.05)),()=>box(X(-7),Y(0),14*p,31*p,5,'#ffffffaa'))
+  })
+  layer(blend,()=>{c.translate(0,-88);housing(0)})
+  layer(1-step(3.95,4.15),()=>{
+    label('Breadboard',1365,217,76)
+    layer(step(.94,1.15)*(1-step(2.85,3)),()=>{
+      const amount=step(1.95,2.38)*(1-step(2.6,2.95))
+      const u=1340+(X(4)-1340)*amount,v=510+(Y(15)-510)*amount
+      const scale=1-.65*amount
+      for(const s of [-1,1]){
+        const endX=u+s*36*(1-amount)
+        const endY=v+(s+1)*p*amount
+        line([[u+s*27*scale,v-48*scale],[endX,endY]],ink,8*scale)
+      }
+      lamp(u,v-104*scale,70*scale,false)
+      layer(1-amount,()=>label('LED',1340,612,48))
+    })
+    layer(step(3,3.25),()=>{
+      label('Power rails',1365,455,52)
+      line([[1190,455],[X(9.8),455]],ink,3)
+    })
+  })
+}
+function battery(){
+  box(134,280,226,308,22,'#eee',ink,5)
+  for(const u of [166,251]){
+    box(u,349,77,172,11,'white',secondary,3)
+    box(u+24,341,29,8,2,secondary)
+  }
+  box(178,396,138,76,6,'#eee')
+  label('3 V',247,435,48)
+  label('+',247,316,52);label('−',247,551,52)
+}
+function resistor(){
+  const body=gradient(-29,0,29,0,[[0,'#aaa'],[.27,'#f8f8f8'],[.57,'#ddd'],[1,'#999']])
+  box(-29,-92,58,185,20,body,ink,4)
+  for(const v of [-64,-43,-18,58])box(-28,v,56,10,1,secondary)
+}
+function parts(t){
+  const show=(a,paint)=>layer(.32+.68*smooth((t-a)/.10),paint)
+  show(11,()=>{
+    line([[266,366],[266,532]],ink,9)
+    line([[326,366],[326,488]],ink,9)
+    lamp(296,339,87,false)
+    label('Red LED',296,675,51)
+  })
+  show(11.38,()=>{
+    line([[718,238],[718,548]],ink,10)
+    c.save();c.translate(718,393);resistor();c.restore()
+    label('330 Ω',718,675,51)
+  })
+  show(11.56,()=>{
+    line([[1016,505],[1016,562]],ink,11)
+    line([[1304,505],[1304,562]],ink,11)
+    wire([[1016,505],[1016,318],[1304,318],[1304,505]],26)
+    label('Jumper',1160,675,51)
+  })
+  show(11.7,()=>{
+    c.save();c.translate(1375,-36);battery();c.restore()
+    label('Battery pack',1622,675,51)
+  })
+}
+// Unfold one continuous series loop. Every wire endpoint follows the same
+// component terminal as the board disappears and the IEC symbols take over.
+function schematic(t){
+  const f=smooth((t-21.42)/.61)*(1-smooth((t-22.80)/.20))
+  const k=smooth((f-.08)/.92)
+  const mix=(a,b)=>a+(b-a)*k
+  const P=(x,y,X,Y)=>[mix(x,X),mix(y,Y)]
+  const stroke=mix(14,8)
+  const plus=P(247,290,400,398),minus=P(247,578,400,474)
+  const top=[plus,P(247,162,400,165),P(552,162,650,165),P(756,162,790,165)]
+  const middle=[P(756,502,1130,165),P(824,502,1220,165),P(841,468,1330,165),
+    P(1079,468,1430,165),P(1096,502,1520,165),P(1232,502,1520,344)]
+  const bottom=[P(1232,706,1520,528),P(1368,706,1520,705),P(1636,706,1520,705),
+    P(1636,823,1520,705),P(247,823,400,705),minus]
+  layer(1-smooth(f/.38),()=>build(21.4))
+  layer(smooth(f/.21),()=>{
+    const [rx,ry]=P(756,332,960,165)
+    const dx=Math.sin(k*Math.PI/2)*170,dy=Math.cos(k*Math.PI/2)*170
+    top[3]=[rx-dx,ry-dy]
+    middle[0]=[rx+dx,ry+dy]
+    for(const points of [top,middle,bottom])line(points,ink,stroke)
+    // Cell
+    const a=plus[0], width=mix(112,91)
+    line([[a-width,plus[1]],[a+width,plus[1]]],ink,9)
+    line([[a-width*.53,minus[1]],[a+width*.53,minus[1]]],ink,16)
+    label('+',a-99,plus[1]-38,48);label('−',a-99,minus[1]+35,48)
+    label('3 V',a-165,436,53)
+    // The resistor turns from vertical to horizontal around its midpoint.
+    c.save();c.translate(rx,ry);c.rotate(-k*Math.PI/2)
+    line([[0,-170],[0,170]],ink,stroke)
+    box(-mix(29,40),-100,mix(58,80),200,16*(1-k),'white',ink,8)
+    layer(1-k,()=>resistor())
+    c.restore()
+    layer(1-smooth(k/.18),()=>label('330 Ω',rx-132,ry,50))
+    layer(smooth((k-.68)/.31),()=>label('330 Ω',rx,ry-112,50))
+    layer(smooth((k-.84)/.16),()=>label('Jumper',1330,229,43,secondary))
+    const [x,y]=P(1232,604,1520,436)
+    line([middle.at(-1),[x,y-50]],ink,stroke)
+    line([[x,y+50],bottom[0]],ink,stroke)
+    layer(1-k,()=>lamp(x,y,58,true))
+    layer(k,()=>{
+      path([[x-61,y-50],[x+61,y-50],[x,y+50]])
+      c.closePath();c.fillStyle='white';c.fill();c.strokeStyle=ink;c.lineWidth=8;c.stroke()
+      line([[x-62,y+50],[x+62,y+50]],ink,8)
+      for(const d of [0,48]){
+        const u=x+139+d,v=y-78+d
+        line([[u-65,v+65],[u,v],[u-25,v],[u,v],[u,v+25]],ink,6)
+      }
+      label('LED',x-158,y,50)
+    })
+    // Follow conventional current, pausing at each named component.
+    const times=[22,22.13,22.30,22.49,22.61,22.79]
+    const stops=[[400,398],[790,165],[1130,165],[1520,344],[1520,528],[400,474]]
+    const bends=[[400,165],null,[1520,165],null,[1520,705],[400,705]]
+    layer(smooth((t-22)/.04)*(1-smooth((t-22.76)/.05)),()=>{
+      for(let j=0;j<5;j++){
+        if(t<times[j]||t>times[j+1])continue
+        const route=[stops[j]]
+        if(bends[j])route.push(bends[j])
+        if(j===4)route.push(bends[5])
+        route.push(stops[j+1])
+        const lengths=route.slice(1).map(([x,y],i)=>Math.hypot(x-route[i][0],y-route[i][1]))
+        let distance=lengths.reduce((a,b)=>a+b,0)*(t-times[j])/(times[j+1]-times[j])
+        for(let i=0;i<lengths.length;i++){
+          if(distance<=lengths[i]){
+            const u=distance/lengths[i]
+            const [px,py]=route[i].map((v,n)=>v+(route[i+1][n]-v)*u)
+            ellipse(px,py,22,22,'white');ellipse(px,py,15,15,ink)
+            break
+          }
+          distance-=lengths[i]
+        }
+      }
+    })
+  })
+}
+function build(t){
+  const step=(a,b)=>smooth((t-a)/(b-a))
+  const x=i=>960+68*i,y=n=>434+68*(n-14)
+  const moved=step(20.42,20.86),side=step(23.26,23.52)
+  const pos=step(16.1,16.79)-step(20,20.24)+step(21,21.29)-step(23,23.18)+step(23.88,24.06)
+  const neg=step(17.05,17.74)
+  const connected=pos===1&&neg===1&&moved===1
+  const left=[x(-6),y(10)],right=[x(6),y(18)]
+  const leadA=[[247,290],[247,162],left]
+  const leadB=[[247,578],[247,823],[1636,823],[1636,y(18)],right]
+  const jp=[x(2+side),y(16-moved)]
+  const bridge=[[x(-2),y(15)],[x(-1.75),y(15)-34],[x(1.75+side),y(15)-34],jp]
+  const highlight=(n,bank,opacity)=>layer(opacity,()=>{
+    box(x(bank*4)-166,y(n)-26,332,52,23,'#d4d4d4',ink,3)
+    for(let h=2;h<=6;h++)socket(x(bank*h),y(n),68)
+  })
+  box(470,12,980,766,20,'#f3f3f3','#ccc',3)
+  box(881,16,158,758,8,'#e1e1e1')
+  for(let n=9;n<=19;n++){
+    for(const h of holes)socket(x(h),y(n),68)
+    label(String(n),960,y(n),36)
+  }
+  layer(.7*(step(18.9,19.18)-step(20.8,21)),()=>{
+    box(470,12,980,446,12,'white')
+    box(470,606,980,172,12,'white')
+  })
+  highlight(10,-1,step(12,12.25)*(1-step(13.1,13.4))+step(16,16.2)*(1-step(16.8,17)))
+  highlight(15,-1,step(12.5,12.75)*(1-step(13.1,13.4)))
+  highlight(15,1,step(14,14.3)*(1-step(14.86,15))+step(19.45,19.65)*(1-step(21.3,21.6))+step(23,23.3))
+  highlight(18,1,step(14.52,14.78)*(1-step(14.9,15))+step(17,17.3)*(1-step(17.9,18)))
+  highlight(16,1,step(19,19.2)*(1-step(20.4,20.68)))
+  const R=x(-3),L=x(4),ly=y(16.5)
+  layer(step(12,12.25),()=>{
+    c.translate(0,-95*(1-step(12.23,12.83)))
+    wire([[R,y(10)],[R,y(15)]],10)
+    c.save();c.translate(R,332);resistor();c.restore()
+    box(R-193,302,139,63,7,'#f3f3f3');label('330 Ω',R-121,336,43)
+    for(const n of [10,15])ellipse(R,y(n),9,9,ink)
+  })
+  layer(step(14,14.18),()=>{
+    const dy=-90*(1-step(14.17,14.69))
+    wire([[L,y(15)+dy],[L,ly+dy],[L,y(18)+dy]],10)
+    lamp(L,ly+dy,58,connected)
+    label('+',L+33,y(15)+dy,40)
+    label('−',L+33,y(18)+dy,40)
+    layer(1-step(14.86,15.07),()=>{
+      label('Long leg',1660,y(15),47);label('Short leg',1660,y(18),47)
+      for(const n of [15,18])line([[L+55,y(n)],[1525,y(n)]],secondary,2)
+    })
+  })
+  layer(step(15,15.15),()=>{
+    c.translate(0,-130*(1-step(15.09,15.65)))
+    wire(bridge)
+    for(const [u,v] of [bridge[0],jp])ellipse(u,v,11,11,ink)
+  })
+  {
+    battery()
+    if(pos>0)wire([leadA[0],leadA[1],[247+(left[0]-247)*pos,162]])
+    if(neg>0){
+      const f=clamp(neg*3)
+      const g=clamp(neg*3-1)
+      const h=clamp(neg*3-2)
+      const partial=[leadB[0],[247,578+245*f]]
+      if(g>0)partial.push([247+1389*g,823])
+      if(h>0)partial.push([1636,823-117*Math.min(1,h*2)])
+      if(h>.5)partial.push([1636-268*(2*h-1),706])
+      wire(partial)
+    }
+  }
+  layer(step(19,19.2)*(1-step(20.9,21.1)),()=>{
+    ellipse(...jp,27,27,'white',11);ellipse(...jp,27,27,ink,5)
+    if(moved>0 && moved<1)return
+    label(moved===1?'Row 15':'Row 16',1670,jp[1],46)
+    line([[1460,jp[1]],[1564,jp[1]]],secondary,3)
+  })
+  if(t>=22&&t<23){
+    trace([...leadA,[R,y(10)],[R,y(15)],...bridge,[L,y(15)],[L,y(18)],...leadB.slice().reverse()],clamp((t-22)*1.1))
+  }
+}
+// Row 2 uses the same A–J positions as the interactive lesson.
+// The resistor always stays between the positive terminal and A.
+function compare(t){
+  const step=(a,b)=>smooth((t-a)/(b-a))
+  const move=step(31.23,31.85)
+  const x=i=>247+140*i+(i>=5?166:0)
+  const y=436
+  const anode=x(2),cathode=x(3)+(x(7)-x(3))*move
+  const negative=x(4)+(x(9)-x(4))*move
+  const power=step(26.55,26.92)-step(31,31.2)+step(33,33.18)
+  const lit=power===1&&move===1
+  const reveal=1-step(33.83,34.07)
+  const shortY=y-105*Math.sin(Math.PI*move)
+  const center=(anode+cathode)/2
+  const title=t<26?'One row, two legs':t<29?'Row 2':t<31?'0 V across the LED':
+    t<32?'Power disconnected':t<33?'Will it light?':'Two separate clips'
+  layer(reveal,()=>{
+    label(title,960,57,54)
+    for(const i of [0,5]){
+      box(x(i)-60,y-53,680,106,52,'#dedede',secondary,4)
+      for(let j=i;j<i+5;j++){
+        ellipse(x(j),y,21,21,'#fff')
+        ellipse(x(j),y,21,21,ink,4)
+        label('ABCDEFGHIJ'[j],x(j)+37,y+99,41)
+      }
+    }
+    label('2',960,y,48)
+    // The light and both of its leads remain visible as the short leg moves.
+    const left=[[anode,y],[anode,316],[center-38,264],[center-38,220]]
+    const right=[[center+38,220],[center+38,264],[cathode,316],[cathode,shortY]]
+    wire(left,13);wire(right,13)
+    lamp(center,191,69,lit)
+    label('+',anode-44,326,47)
+    label('−',cathode+44,326,47)
+    const supply=[[914,729],[635,729],[375,729],[247,729],[247,y]]
+    const back=[[negative,shortY],[negative,596],[Math.max(negative,1180),596],[Math.max(negative,1180),729],[1006,729]]
+    wire(supply.slice(1),15)
+    wire([[914,729],[635,729-100*(1-power)]],15)
+    box(375,694,260,70,2,'white',ink,6)
+    label('330 Ω',505,803,45)
+    line([[914,669],[914,789]],ink,9)
+    line([[1006,697],[1006,761]],ink,15)
+    label('+',870,669,44);label('−',1052,669,44)
+    label('3 V',960,825,45)
+    wire(back,15)
+    for(const [u,v] of [[247,y],[anode,y],[cathode,shortY],[negative,shortY]])ellipse(u,v,13,13,ink)
+    if(t>=27&&t<28){
+      for(const u of [anode,cathode,negative])ellipse(u,y,35,35,ink,4)
+    }
+    if(t>=28&&t<29)trace([...supply,[negative,y],...back],step(28,28.89))
+    if(t>=29&&t<30){
+      for(const u of [anode,cathode])ellipse(u,y,35,35,ink,4)
+      line([[anode,368],[anode,349],[cathode,349],[cathode,368]],secondary,4)
+    }
+    if(t>=30&&t<31)box(350,678,310,102,16,'#ffffff00',ink,4)
+    if(lit&&t<34)trace([...supply,...left,[center,191],...right,...back],step(33.2,33.9))
+  })
+  layer(step(33.83,34.07),()=>{
+    label('Row 2',960,100,54)
+    for(let i=0;i<10;i++)label('ABCDEFGHIJ'[i],x(i),245,47)
+    for(let r=1;r<=3;r++){
+      const v=292+r*132
+      label(String(r),960,v,46)
+      for(const first of [0,5]){
+        box(x(first)-60,v-47,680,94,47,r===2?'#ddd':'#f6f6f6',r===2?ink:'#ccc',3)
+        for(let i=first;i<first+5;i++)ellipse(x(i),v,17,17,r===2?ink:'#bbb')
+      }
+    }
+    const selected=t<34.48?4:5
+    ellipse(x(selected),556,35,35,ink,5)
+  })
+}
+let currentTime=0
+window.draw=function(t){
+  currentTime=t
+  c.fillStyle='white';c.fillRect(0,0,1920,1080)
+  c.lineJoin='round';c.lineCap='round'
+  c.save();c.beginPath();c.rect(0,0,1920,876);c.clip()
+  if(t<5)overview(t)
+  else if(t<11){
+    const times=[0,5.45,9,16,31,37,45.9]
+    const i=Math.floor(t)-5
+    c.translate(0,-88)
+    cutaway(times[i]+(times[i+1]-times[i])*(t%1))
+  }else if(t<12)parts(t)
+  else if(t>=21.42&&t<23)schematic(t)
+  else if(t<25)build(t)
+  else compare(t)
+  c.restore()
+}
+document.fonts.load('550 48px Source').then(()=>window.draw(currentTime))
+window.draw(0)
+</script>
+</html>

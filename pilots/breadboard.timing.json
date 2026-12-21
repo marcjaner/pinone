@@ -1,0 +1,182 @@
+[
+  [
+    0.24,
+    0,
+    "This is a breadboard. It lets you build a circuit without soldering."
+  ],
+  [
+    4.467333333333333,
+    1,
+    "To light an LED, you need to know which holes are connected. Can you tell just by looking?"
+  ],
+  [
+    10.550666666666666,
+    2,
+    "Push the parts into the holes. If you change your mind, you can pull them straight back out."
+  ],
+  [
+    15.972666666666667,
+    3,
+    "The long strips along the edges are power rails. They let several parts share a power supply."
+  ],
+  [
+    21.864,
+    4,
+    "For one light, we only need the middle of the board."
+  ],
+  [
+    24.939333333333334,
+    5,
+    "Look at row fifteen. Are all ten holes connected?"
+  ],
+  [
+    29.161333333333335,
+    6,
+    "Lift off the plastic, and you can see what holds each wire in place."
+  ],
+  [
+    33.516666666666666,
+    7,
+    "One metal clip connects the five holes on the left."
+  ],
+  [
+    36.848,
+    8,
+    "It stops at the centre gap. The other five holes have their own clip."
+  ],
+  [
+    41.07533333333333,
+    9,
+    "A short wire called a jumper can join the two clips."
+  ],
+  [
+    44.513333333333335,
+    10,
+    "Follow the path up the wire, across the gap, and down to the other side."
+  ],
+  [
+    49.146,
+    11,
+    "To light a red LED, we’ll need a resistor, a jumper, and a battery pack."
+  ],
+  [
+    54.632,
+    12,
+    "With the battery disconnected, put a 330 Ω resistor between rows ten and fifteen."
+  ],
+  [
+    61.227333333333334,
+    13,
+    "The resistor limits the current through the light."
+  ],
+  [
+    64.11066666666666,
+    14,
+    "On the right, put the longer leg of the LED in row fifteen, and the shorter leg in row eighteen."
+  ],
+  [
+    70.42866666666667,
+    15,
+    "Now bridge the gap. Watch where the right end lands."
+  ],
+  [
+    73.84533333333333,
+    16,
+    "Connect the positive lead of a 3 V battery pack to row ten on the left."
+  ],
+  [
+    79.07533333333333,
+    17,
+    "Connect the negative lead to row eighteen on the right."
+  ],
+  [
+    82.72666666666667,
+    18,
+    "The light stays off. Can you spot the break?"
+  ],
+  [
+    86.33,
+    19,
+    "The jumper ends in row sixteen. The longer leg is one row above it."
+  ],
+  [
+    91.112,
+    20,
+    "Disconnect the battery, then move the jumper up one hole."
+  ],
+  [
+    94.78466666666667,
+    21,
+    "Reconnect the battery. Now the light comes on."
+  ],
+  [
+    98.20133333333334,
+    22,
+    "Current can flow through the resistor, across the jumper, through the light, and back to the battery."
+  ],
+  [
+    104.32733333333333,
+    23,
+    "With the power off, move the jumper one hole sideways. What happens when we reconnect the battery?"
+  ],
+  [
+    111.23733333333334,
+    24,
+    "It still works. Both holes lead to the same metal clip."
+  ],
+  [
+    114.93133333333333,
+    25,
+    "What if both legs of the light go into the same row, alongside the negative wire?"
+  ],
+  [
+    120.732,
+    26,
+    "Here’s row two. The battery feeds the left clip through our resistor."
+  ],
+  [
+    125.08733333333333,
+    27,
+    "Both legs and the negative wire touch that one piece of metal."
+  ],
+  [
+    129.22933333333333,
+    28,
+    "Current flows through the resistor and straight back to the battery through the clip."
+  ],
+  [
+    133.81933333333333,
+    29,
+    "The two legs are at the same voltage. Zero volts across the light means it stays dark."
+  ],
+  [
+    139.732,
+    30,
+    "Keep the resistor in place. Connecting the battery terminals directly would cause a short circuit."
+  ],
+  [
+    146.00733333333332,
+    31,
+    "With the power off, move the short leg and the negative wire across the gap."
+  ],
+  [
+    150.85333333333332,
+    32,
+    "Both legs are still in row two. Will the light come on when we reconnect the battery?"
+  ],
+  [
+    156.73933333333332,
+    33,
+    "Yes. The gap separates the clips, so the path now goes through the light."
+  ],
+  [
+    161.15866666666668,
+    34,
+    "Try it on the diagram. Select E, then F. Which holes stay connected to each one?"
+  ],
+  [
+    167.456,
+    35,
+    ""
+  ]
+]

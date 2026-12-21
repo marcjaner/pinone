@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pin One · Video pilots</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2');font-weight:200 900}
+body{margin:4vh auto;width:min(960px,94%);font:400 18px/1.45 Source,sans-serif;color:#515151;background:white}
+nav,footer{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+nav{border-bottom:1px solid #dedede}
+button{color:inherit;background:white;font:inherit;cursor:pointer;border:none;padding:.55em 0;border-bottom:2px solid transparent}
+button[aria-pressed=true]{border-color:currentColor;font-weight:600}
+video{display:block;width:100%;aspect-ratio:16/9;background:white}
+footer{padding-top:.4em;font-size:16px}
+time{font-variant-numeric:tabular-nums}
+button:hover{text-decoration:underline}
+article{max-width:640px;margin:1.8em auto 4em;border-top:1px solid #dedede}
+h2{font-size:1.35em;font-weight:600;margin:1em 0 .4em}
+a{color:inherit;text-underline-offset:.2em}
+footer a{margin-left:auto}
+svg{display:block;max-width:100%;height:auto;margin:18px auto;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+svg text{fill:currentColor;stroke:none;font:16px Source,sans-serif;text-anchor:middle}
+.balance text{font-size:20px}
+#choices{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+#choices button{min-width:42px;padding:8px 5px}
+#choices button:disabled{color:#707070;cursor:default;text-decoration:line-through}
+#choices button[aria-pressed=true]{background:#eee}
+output{display:block;text-align:center;margin:14px auto;min-height:3em}
+@media(max-width:500px){#choices{display:grid;grid-template-columns:repeat(5,1fr)}footer{gap:.65em}}
+#compare{display:flex;align-items:center;gap:1em;font-size:16px;flex-wrap:wrap;border-top:1px solid #dedede}
+#compare[hidden]{display:none}
+#compare select{font:inherit;background:white;color:inherit;border:0;border-bottom:1px solid #707070;padding:3px}
+#compare button{font-size:inherit}
+</style>
+<nav aria-label="Video"><button>Electric charge</button><button>Breadboard</button></nav>
+<video controls playsinline preload="auto"></video>
+<footer><button>− 5 s</button><button>+ 5 s</button><time>0:00.0</time><a id="lesson">Read the lesson →</a></footer>
+<div id="compare" hidden>
+<select aria-label="Breadboard version"><option value="breadboard.mp4">Cut 4</option><option value="breadboard-cut3.mp4">Cut 3</option></select>
+<button data-time="0">Opening</button>
+<button data-time="21.86">Zoom</button>
+<button data-time="94.78">Circuit</button>
+<button data-time="114.93">One row</button>
+</div>
+<article>
+<h2 id="heading"></h2>
+<p id="precision"></p>
+<h2 id="challenge"></h2>
+<p id="setup"></p>
+<div id="diagram"></div>
+<div role="group" id="choices"></div>
+<output aria-live="polite"></output>
+</article>
+<script src="../lessons.js"></script>
+<script src="../figures.js"></script>
+<script>
+const player=document.querySelector('video')
+const tabs=[...document.querySelectorAll('nav button')]
+const clock=document.querySelector('time')
+function experiment(name){
+  const lesson=lessons.find(item=>item.id===name)
+  const isBoard=name==='breadboard'
+  document.querySelector('#lesson').href='../index.html#'+name
+  document.querySelector('#heading').textContent=lesson.theory
+  document.querySelector('#precision').textContent=lesson.explanation
+  document.querySelector('#challenge').textContent=isBoard
+    ? 'Keep the long leg at 2C. Would the LED light with the short leg at 2E? What about 2F?'
+    : 'Move three electrons to the right. What happens to the total charge?'
+  document.querySelector('#setup').textContent=isBoard
+    ? 'Select a hole for the short leg. The negative wire follows it to a free hole on the same clip. The resistor feeds the clip at 2C.'
+    : ''
+  const choices=document.querySelector('#choices')
+  const diagram=document.querySelector('#diagram')
+  const result=document.querySelector('output')
+  const labels=isBoard?[...'ABCDEFGHIJ']:['0','1','2','3','4','5']
+  choices.setAttribute('aria-label',isBoard?'Hole in row 2':'Electrons transferred')
+  choices.replaceChildren()
+  function select(value){
+    diagram.innerHTML=draw(lesson.figure,[value])
+    Array.from(choices.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===value)))
+    if(isBoard){
+      const hole='2'+labels[value]
+      result.textContent=
+        value<5 ? 'Off. '+hole+' and 2C share a clip, so the voltage across the LED is zero.' :
+        'On. '+hole+' and 2C are on separate clips. Current flows through the LED.'
+    }else{
+      result.textContent=value ? 'The left side lost '+value+(value===1?' electron.':' electrons.')+' The right side gained '+(value===1?'it.':'them.') : 'Both objects start neutral.'
+    }
+  }
+  labels.forEach((text,i)=>{
+    const button=document.createElement('button')
+    button.textContent=text
+    button.onclick=()=>select(i)
+    choices.append(button)
+  })
+  if(isBoard){
+    choices.children[2].disabled=true
+    choices.children[2].setAttribute('aria-label','2C, long leg')
+    diagram.innerHTML=draw(lesson.figure,[2])
+    result.textContent=''
+  }else select(0)
+}
+const compare=document.querySelector('#compare')
+const version=compare.querySelector('select')
+version.onchange=()=>{
+  const seconds=player.currentTime
+  const playing=!player.paused
+  player.src=version.value
+  player.currentTime=seconds
+  if(playing)player.play()
+}
+compare.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+  player.currentTime=Number(button.dataset.time)
+  player.play()
+})
+function show(index){
+  const name=['charge','breadboard'][index]
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)))
+  player.pause()
+  player.setAttribute('aria-label',tabs[index].textContent)
+  experiment(name)
+  compare.hidden=index===0
+  player.src=index===1?version.value:name+'.mp4'
+  player.load()
+  clock.textContent='0:00.0'
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>show(i))
+document.querySelectorAll('footer button').forEach((btn,i)=>btn.onclick=()=>player.currentTime+=i?5:-5)
+player.ontimeupdate=()=>{
+  const tenths=Math.round(player.currentTime*10)
+  clock.textContent=Math.floor(tenths/600)+':'+((tenths%600)/10).toFixed(1).padStart(4,'0')
+}
+show(location.hash==='#breadboard'?1:0)
+</script>
+</html>

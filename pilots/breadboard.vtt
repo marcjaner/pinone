@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.240 --> 00:00:04.467
+This is a breadboard. It lets you build a circuit without soldering.
+
+00:00:04.467 --> 00:00:10.551
+To light an LED, you need to know which holes are connected. Can you tell just by looking?
+
+00:00:10.551 --> 00:00:15.973
+Push the parts into the holes. If you change your mind, you can pull them straight back out.
+
+00:00:15.973 --> 00:00:21.864
+The long strips along the edges are power rails. They let several parts share a power supply.
+
+00:00:21.864 --> 00:00:24.939
+For one light, we only need the middle of the board.
+
+00:00:24.939 --> 00:00:29.161
+Look at row fifteen. Are all ten holes connected?
+
+00:00:29.161 --> 00:00:33.517
+Lift off the plastic, and you can see what holds each wire in place.
+
+00:00:33.517 --> 00:00:36.848
+One metal clip connects the five holes on the left.
+
+00:00:36.848 --> 00:00:41.075
+It stops at the centre gap. The other five holes have their own clip.
+
+00:00:41.075 --> 00:00:44.513
+A short wire called a jumper can join the two clips.
+
+00:00:44.513 --> 00:00:49.146
+Follow the path up the wire, across the gap, and down to the other side.
+
+00:00:49.146 --> 00:00:54.632
+To light a red LED, we’ll need a resistor, a jumper, and a battery pack.
+
+00:00:54.632 --> 00:01:01.227
+With the battery disconnected, put a 330 Ω resistor between rows ten and fifteen.
+
+00:01:01.227 --> 00:01:04.111
+The resistor limits the current through the light.
+
+00:01:04.111 --> 00:01:10.429
+On the right, put the longer leg of the LED in row fifteen, and the shorter leg in row eighteen.
+
+00:01:10.429 --> 00:01:13.845
+Now bridge the gap. Watch where the right end lands.
+
+00:01:13.845 --> 00:01:19.075
+Connect the positive lead of a 3 V battery pack to row ten on the left.
+
+00:01:19.075 --> 00:01:22.727
+Connect the negative lead to row eighteen on the right.
+
+00:01:22.727 --> 00:01:26.330
+The light stays off. Can you spot the break?
+
+00:01:26.330 --> 00:01:31.112
+The jumper ends in row sixteen. The longer leg is one row above it.
+
+00:01:31.112 --> 00:01:34.785
+Disconnect the battery, then move the jumper up one hole.
+
+00:01:34.785 --> 00:01:38.201
+Reconnect the battery. Now the light comes on.
+
+00:01:38.201 --> 00:01:44.327
+Current can flow through the resistor, across the jumper, through the light, and back to the battery.
+
+00:01:44.327 --> 00:01:51.237
+With the power off, move the jumper one hole sideways. What happens when we reconnect the battery?
+
+00:01:51.237 --> 00:01:54.931
+It still works. Both holes lead to the same metal clip.
+
+00:01:54.931 --> 00:02:00.732
+What if both legs of the light go into the same row, alongside the negative wire?
+
+00:02:00.732 --> 00:02:05.087
+Here’s row two. The battery feeds the left clip through our resistor.
+
+00:02:05.087 --> 00:02:09.229
+Both legs and the negative wire touch that one piece of metal.
+
+00:02:09.229 --> 00:02:13.819
+Current flows through the resistor and straight back to the battery through the clip.
+
+00:02:13.819 --> 00:02:19.732
+The two legs are at the same voltage. Zero volts across the light means it stays dark.
+
+00:02:19.732 --> 00:02:26.007
+Keep the resistor in place. Connecting the battery terminals directly would cause a short circuit.
+
+00:02:26.007 --> 00:02:30.853
+With the power off, move the short leg and the negative wire across the gap.
+
+00:02:30.853 --> 00:02:36.739
+Both legs are still in row two. Will the light come on when we reconnect the battery?
+
+00:02:36.739 --> 00:02:41.159
+Yes. The gap separates the clips, so the path now goes through the light.
+
+00:02:41.159 --> 00:02:47.456
+Try it on the diagram. Select E, then F. Which holes stay connected to each one?

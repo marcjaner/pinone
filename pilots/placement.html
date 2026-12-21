@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23555'/%3E%3C/svg%3E"
+  />
+  <title>Pin One · Electronics &amp; hardware</title>
+  <meta name="description" content="Learn electronics with 40 interactive lessons, circuit diagrams, worked examples and hands-on ESP32 hardware guides." />
+  <link rel="stylesheet" href="../style.css?v=4793dedd293c" />
+  <link rel="stylesheet" href="../reading.css?v=4793dedd293c" />
+  <link rel="stylesheet" href="../hardware.css?v=4793dedd293c" />
+  <link rel="stylesheet" href="../bench.css?v=4793dedd293c" />
+  <link rel="stylesheet" href="../annotations.css?v=4793dedd293c" />
+  <link rel="stylesheet" href="../reader.css?v=4793dedd293c" />
+  <script>if(!location.hash)history.replaceState(null,'','#parts/breadboard')</script>
+  <header>
+    <nav>
+      <a class="logo" href="#learn">PIN ONE</a>
+      <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sections">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M2 5H20" />
+          <path d="M2 11H20" />
+          <path d="M2 17H20" />
+        </svg>
+      </button>
+      <div id="sections">
+        <a href="#learn">Learn</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#concepts">Concepts</a>
+      </div>
+      <button id="find" aria-label="Ask a question or find a lesson">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.7" />
+          <path d="M12 12L18 18" />
+        </svg>
+      </button>
+      <button id="account" hidden>Sign in</button>
+    </nav>
+  </header>
+  <p hidden id="warning" role="alert">
+    Progress is temporary in this browser. Export a copy before closing.
+  </p>
+  <main tabindex="-1"></main>
+  <dialog aria-label="Ask a question or find a lesson">
+    <form method="dialog">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.7" />
+        <path d="M12 12L18 18" />
+      </svg>
+      <textarea
+        rows="1"
+        role="searchbox"
+        maxlength="400"
+        placeholder="Ask a question or find a lesson"
+        aria-label="Ask a question or find a lesson"
+      ></textarea
+      ><button aria-label="Close search">×</button>
+    </form>
+    <div aria-live="polite" id="results"></div>
+  </dialog>
+  <script src="../lessons.js?v=4793dedd293c"></script>
+  <script src="../advanced.js?v=4793dedd293c"></script>
+  <script src="../figures.js?v=4793dedd293c"></script>
+  <script src="../advanced-figures.js?v=4793dedd293c"></script>
+  <script src="../citations.js?v=4793dedd293c"></script>
+  <script src="../core-sources.js?v=4793dedd293c"></script>
+  <script src="../advanced-sources.js?v=4793dedd293c"></script>
+  <script src="../components.js?v=4793dedd293c"></script>
+  <script src="../progress.js?v=4793dedd293c"></script>
+  <script src="../devkit.js?v=4793dedd293c"></script>
+  <script src="../board-art.js?v=4793dedd293c"></script>
+  <script src="../files/three/build/three.min.js"></script>
+  <script src="../hardware-model.js?v=4793dedd293c"></script>
+  <script src="../explorer.js?v=4793dedd293c"></script>
+  <script src="../annotations.js?v=4793dedd293c"></script>
+  <script src="../bench-basics.js?v=4793dedd293c"></script>
+  <script src="../bench-devices.js?v=4793dedd293c"></script>
+  <script src="../new-models.js?v=4793dedd293c"></script>
+  <script src="../hardware-guides.js?v=4793dedd293c"></script>
+  <script src="../bench.js?v=4793dedd293c"></script>
+  <script src="../working.js?v=4793dedd293c"></script>
+  <!-- account client -->
+  <script src="../concepts.js?v=4793dedd293c"></script>
+  <script src="../reader.js?v=4793dedd293c"></script>
+  <script src="../app.js?v=4793dedd293c"></script>
+  <script src="../search.js?v=4793dedd293c"></script>
+  <script src="../semantic.js?v=4793dedd293c"></script>
+<style>
+#watch {
+  display:inline-flex;
+  align-items:center;
+  align-self:center;
+  gap:8px;
+  margin-left:auto;
+  padding:0 13px 0 8px;
+  height:36px;
+  background:#f1f1f1;
+  color:var(--ink);
+  border:0;
+  border-radius:18px;
+  white-space:nowrap;
+  font:600 16px/1 Source,sans-serif;
+  text-decoration:none;
+}
+#watch svg {display:block;flex:none;margin:0;fill:currentColor;stroke:none}
+#watch span {text-box:trim-both cap alphabetic}
+#watch:hover, #watch:focus-visible {background:var(--hairline);color:#222}
+#watch:active {background:#d2d2d2}
+#movie{margin:auto;padding:0;width:min(960px,96vw,145dvh);max-width:96vw;max-height:96dvh;border:0;background:white;box-shadow:0 12px 60px #0002}
+#movie[open]{display:block}
+#movie::backdrop{background:#18181899}
+#movie .row{margin:0;padding:10px 18px;font-size:17px}
+#movie video{display:block;width:100%;aspect-ratio:16/9}
+@media(max-width:760px){.meta:has(#watch){display:flex;align-items:center;gap:5px;flex-wrap:wrap}#watch{font-size:15px;height:34px;gap:6px;padding:0 11px 0 7px}}
+@media(max-width:350px){.meta:has(#watch){font-size:14px;gap:3px}#watch{gap:4px;padding:0 8px 0 6px}}
+</style>
+<dialog id="movie" aria-label="Breadboard video">
+  <div class="row"><strong>Solderless breadboard</strong><button autofocus>Close</button></div>
+  <video controls playsinline preload="none" src="breadboard.mp4"></video>
+</dialog>
+<script>
+(()=>{
+  const modal=document.querySelector('#movie')
+  const film=modal.querySelector('video')
+  const watch=document.createElement('button')
+  watch.id='watch'
+  watch.setAttribute('aria-haspopup','dialog')
+  watch.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path fill="white" d="M9 6.8 17.5 12 9 17.2Z"/></svg><span>Watch · 2:47</span>'
+  const mobile=matchMedia('(max-width:760px)')
+  function place(){
+    if(!/^#parts\/breadboard(\/|$)/.test(location.hash))return
+    const host=document.querySelector(mobile.matches?'main .meta':'main .modebar')
+    if(host && watch.parentElement!==host)host.append(watch)
+  }
+  watch.onclick=()=>{modal.showModal();film.play()}
+  modal.querySelector('button').onclick=()=>modal.close()
+  modal.onclose=()=>film.pause()
+  modal.onclick=e=>{
+    if(e.target!==modal)return
+    const rect=modal.getBoundingClientRect()
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)modal.close()
+  }
+  mobile.addEventListener('change',place)
+  new MutationObserver(place).observe(document.querySelector('main'),{childList:true})
+  window.addEventListener('hashchange',()=>{modal.close();place()})
+  place()
+})()
+</script>
+</html>
