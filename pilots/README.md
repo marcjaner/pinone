@@ -44,3 +44,13 @@ Run clicks.py after regenerating the narration. It uses only Python’s standard
 The current voice is af_heart. Review pronunciation and cue timing after each revision. The site build excludes this folder.
 
 Run `node --test review.test.mjs` from this directory to check video durations, both lesson links and every experiment position on mobile and desktop.
+
+## Producing a new topic
+
+Choose the repository skill `pinone-theory-video` or `pinone-hardware-video`. Use a new basename for the film so the approved examples remain available.
+
+1. Write `<name>.json` as ordered pairs of numeric scene position and spoken text. End with a higher position and empty text. The positions drive animation, while the voice recording determines the actual duration. Keep each cue short enough for two subtitle lines. Check the pause choices in voice.py against the new cue keys.
+2. Create `<name>.html` with a synchronous `window.draw(position)` that can render any frame independently. Draw the first frame on load. Use one SVG in its own container or a 1920 × 1080 canvas. Reserve the bottom 204 pixels for frame.js. Use the same font family alias as the corresponding pilot.
+3. From pilots/, run `python voice.py /path/to/models <name>` and `node render.mjs <name>`. The default audio is the narration WAV. If adding sounds, make a topic-specific mix and select it in render.mjs. Never reuse another film’s cue positions for effects.
+4. Check the exported MP4 and WebVTT against the measured cue times. Check every caption change, the busiest frame, the opening goal, and the final prediction. Review on phone and desktop. When adding to the review player, map the new topic to its lesson and experiment explicitly and test each control.
+5. Run `node --test review.test.mjs` here and `node --test *.test.cjs` at the repository root. Keep review files separate from the deployed site until release is requested.
