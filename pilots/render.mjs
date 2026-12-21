@@ -6,7 +6,7 @@ import { readFileSync, renameSync } from 'node:fs'
 async function openScene(name,shots) {
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    args: ['--allow-file-access-from-files','--disable-gpu']
+    args: name==='servo'?[]:['--allow-file-access-from-files','--disable-gpu']
   })
   const page = await browser.newPage()
   await page.setViewport({width:1920,height:1080})

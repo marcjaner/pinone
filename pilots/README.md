@@ -1,6 +1,6 @@
-# Pin One video pilots · Electric charge, cut 4 · Breadboard, cut 4
+# Pin One video pilots
 
-Open [review.html](review.html) locally. In Breadboard, switch between cuts 3 and 4 at the current playhead. The opening, zoom, circuit and row buttons jump to the corresponding shots. The two MP4s also play independently. Every frame includes English subtitles below the illustration. The WebVTT files are separate transcripts. Do not overlay a second copy in the player.
+Open [review.html](review.html) locally. In Breadboard, switch between cuts 3 and 4 at the current playhead. The opening, zoom, circuit and row buttons jump to the corresponding shots. The seven films also play independently. Every frame includes English subtitles below the illustration. The WebVTT files are separate transcripts. Do not overlay a second copy in the player.
 
 ## Learning sequence
 
@@ -8,6 +8,14 @@ Watch the film first, then read the explanation from the lesson and test a predi
 
 - Electric charge asks which object becomes positive. The experiment checks whether moving three electrons changes the combined charge.
 - Breadboard asks whether two holes share a clip. At 1:55 the film compares both legs on one clip with one leg on each side of the gap. In the experiment the anode stays in 2C. The resistor and negative lead use free holes on their respective clips. Moving the cathode between 2E and 2F changes the result even though both holes are in row 2.
+
+## Five follow-up films
+
+- [Electric current](review.html#current) counts six coulombs crossing a line. Change the interval to 2 s to get 3 A. The plus signs are units of charge. The final shot distinguishes conventional current from electron drift. See [OpenStax §9.1](https://openstax.org/books/university-physics-volume-2/pages/9-1-electrical-current).
+- [Voltage](review.html#voltage) swaps the probes while holding the two potentials fixed. With A at 1 V and B at 4 V the meter reads −3 V. Bringing A up to 4 V gives zero. See [OpenStax §7.2](https://openstax.org/books/university-physics-volume-2/pages/7-2-electric-potential-and-potential-difference).
+- [Capacitors](review.html#capacitors) compares two bike lights during a break in battery contact. Both start at 3 V. Each ideal driver draws 10 mA down to 2 V and then switches off. With no leakage or series resistance, the voltage stays at cutoff after shutdown. The usable charge is C × (3 V − 2 V), so 10 µF supplies 10 µC in 1 ms and 100 µF supplies 100 µC in 10 ms. At 5 ms the second light is still on at 2.5 V. Film time is stretched. The magnets illustrate work against attraction. The capacitor uses an electric field. See [OpenStax §8.1](https://openstax.org/books/university-physics-volume-2/pages/8-1-capacitors-and-capacitance), [§8.3](https://openstax.org/books/university-physics-volume-2/pages/8-3-energy-stored-in-a-capacitor) and [§9.1](https://openstax.org/books/university-physics-volume-2/pages/9-1-electrical-current).
+- [Arduino UNO R3](review.html#uno) introduces the board through a night light and a watering system. These are functional diagrams. A pump needs a suitable driver and power supply. The worked circuit uses only the [board page](../index.html#parts/uno) pushbutton and built-in LED. Compare two programs with identical wiring. See [Arduino UNO R3](https://docs.arduino.cc/hardware/uno-rev3/), [pinout](https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf) and [input pull-up](https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/).
+- [SG90 servo](review.html#servo) opens the gearbox, traces the common ground and measures a pulse. At 60° the teaching model uses 1,333 µs every 20 ms. Physical endpoints vary. See [TowerPro SG90](https://towerpro.com.tw/product/sg90-analog/), [Pololu wiring](https://www.pololu.com/blog/16/electrical-characteristics-of-servos-and-introduction-to-the-servo-control-interface) and [pulse timing](https://www.pololu.com/blog/17/servo-control-interface-in-detail).
 
 ## Editorial notes
 
@@ -23,27 +31,27 @@ For script review, [Wikipedia’s editing guide](https://en.wikipedia.org/wiki/W
 
 ## Re-rendering
 
-Work from this directory. The scenes use the site font and shared particle helpers. The source JSON pairs animation positions with narration. Charge uses its original animation time and Breadboard uses shot numbers. The final empty cue ends each film. voice.py measures the recorded lines, adds short pauses and saves the real start times in *.timing.json. frame.js maps those times to draw(t) and paints the subtitles before encoding.
+Work from this directory. The scenes use the site font and shared particle helpers. The servo uses the site’s Three.js model and requires WebGL in Chrome. The source JSON pairs animation positions with narration. Charge uses its original animation time and Breadboard uses shot numbers. The final empty cue ends each film. voice.py measures the recorded lines, adds short pauses and saves the real start times in *.timing.json. frame.js maps those times to draw(t) and paints the subtitles before encoding.
 
 With Node 24, Chrome and FFmpeg on the path (set CHROME to the executable outside the default macOS location), run these commands to rebuild from the saved WAV files.
 
 ```sh
 npm ci
 python3 clicks.py
-node render.mjs charge breadboard
+node render.mjs charge breadboard current voltage capacitors uno servo
 ```
 
 For narration changes, install kokoro-onnx==0.6.1 and soundfile==0.14.0 in a Python 3.12 environment. Save [the Kokoro release files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) kokoro-v1.0.int8.onnx and voices-v1.0.bin as model.onnx and voices.bin in a separate directory. Run the following before rendering.
 
 ```sh
-python voice.py /path/to/models charge breadboard
+python voice.py /path/to/models charge breadboard current voltage capacitors uno servo
 ```
 
 Run clicks.py after regenerating the narration. It uses only Python’s standard library and adds contact sounds to a separate mix while preserving the original WAV.
 
-The current voice is af_heart. Review pronunciation and cue timing after each revision. The site build excludes this folder.
+The current voice is af_heart. Review pronunciation and cue timing after each revision. The site build copies only approved MP4 and VTT files from this folder into dist/videos. Update the list in build.sh, the Watch durations in video.js and the experiments in video-experiments.js when publishing a film. Run `node --test pilots/site.test.mjs` at the root for local playback or set SITE to a deployed URL with a trailing slash.
 
-Run `node --test review.test.mjs` from this directory to check video durations, both lesson links and every experiment position on mobile and desktop.
+Run `node --test review.test.mjs` from this directory to check video durations, lesson links and prediction controls on mobile and desktop.
 
 ## Producing a new topic
 

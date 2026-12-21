@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Capacitors · Pin One</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900}
+body{margin:0;background:white;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas width="1920" height="1080" aria-label="A bicycle light runs briefly on energy stored between capacitor plates. With a 10 mA load and a 2 V cutoff, 10 and 100 microfarads bridge one and ten milliseconds respectively."></canvas>
+<script src="../video-experiments.js"></script>
+<script src="../figures.js"></script>
+<script>
+(() => {
+'use strict'
+const c = document.querySelector('canvas').getContext('2d')
+const ink = '#515151', secondary = '#707070', hairline = '#dedede'
+
+function ease(x) {
+  x = Math.max(0, Math.min(1, x))
+  return x*x*(3-2*x)
+}
+function layer(alpha, paint) {
+  if (alpha <= 0) return
+  c.save()
+  c.globalAlpha *= alpha
+  paint()
+  c.restore()
+}
+function label(text,x,y,size=40,weight=550,color=ink,align='center') {
+  c.font = weight+' '+size+'px Source'
+  c.fillStyle = color
+  c.textAlign = align
+  c.textBaseline = 'middle'
+  c.fillText(text,x,y)
+}
+function stroke(shape,width=3,color=ink) {
+  c.strokeStyle = color
+  c.lineWidth = width
+  c.stroke(shape)
+}
+function line(x,y,u,v,width,color) {
+  const p = new Path2D()
+  p.moveTo(x,y)
+  p.lineTo(u,v)
+  stroke(p,width,color)
+}
+function fill(shape,color) {
+  c.fillStyle = color
+  c.fill(shape)
+}
+function circle(x,y,r,color,edge,width=2) {
+  const p = new Path2D()
+  p.arc(x,y,r,0,Math.PI*2)
+  fill(p,color)
+  if (edge) stroke(p,width,edge)
+}
+function sheen(x,y,u,v,...colors) {
+  const g = c.createLinearGradient(x,y,u,v)
+  colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s))
+  return g
+}
+// Use the same sign and arrow geometry as capacitorPlates in figures.js.
+function symbol(markup) {
+  const template = document.createElement('template')
+  template.innerHTML = '<svg>'+markup+'</svg>'
+  const ring = template.content.querySelector('circle')
+  const glyph = new Path2D(template.content.querySelector('path').getAttribute('d'))
+  return (x,y,scale) => {
+    c.save()
+    c.translate(x,y)
+    c.scale(scale,scale)
+    const solid = ring?.getAttribute('fill') === 'currentColor'
+    if (ring) circle(0,0,+ring.getAttribute('r'),solid?ink:'white',ink,1.35)
+    stroke(glyph,1.6,solid?'white':ink)
+    c.restore()
+  }
+}
+const plus = symbol(particle(0,0,true)), minus = symbol(particle(0,0,false))
+const arrow = symbol(circuitArrow(0,0))
+const mid = 361, bottom = 748
+
+// Orthographic projection. Rotate around the vertical axis until the plates
+// are edge-on. Exploded distances are illustrative and never change C.
+function slab(x,thickness,angle,dielectric) {
+  const dx = 194*Math.sin(angle), dy = 60*Math.cos(angle)
+  const half = thickness*Math.cos(angle)/2
+  const lift = thickness*Math.sin(angle)*60/388
+  const point = (side,depth,height) =>
+    [x+side*half+depth*dx,mid+height*198-depth*dy+side*lift]
+  function face(vertices,paint) {
+    const p = new Path2D()
+    vertices.forEach(([a,b],i)=>i?p.lineTo(a,b):p.moveTo(a,b))
+    p.closePath()
+    fill(p,paint)
+    stroke(p,1.8,dielectric?'#999':ink)
+    return p
+  }
+  const a=point(-1,-1,-1), b=point(1,-1,-1), d=point(1,1,-1)
+  const e=point(-1,-1,1), f=point(1,-1,1), g=point(1,1,1)
+  if (dx>0.1) {
+    const panel = face([b,d,g,f],dielectric?'#fafafa':
+      sheen(x-dx,200,x+dx,500,'#bdbdbd','#eeeeee','#fafafa','#d2d2d2','#adadad'))
+    c.save()
+    c.clip(panel)
+    if (dielectric) {
+      for(let i=-500;i<500;i+=13) line(x+i,60,x+i-270,660,1.6,hairline)
+    } else {
+      for(let i=-200;i<200;i+=3)
+        line(x+i,90,x+i,640,1,'rgba(81,81,81,.05)')
+    }
+    c.restore()
+  }
+  face([a,b,d,point(-1,1,-1)],dielectric?'white':'#efefef')
+  face([a,b,f,e],dielectric?'#ededed':
+    sheen(a[0],0,b[0],0,'#777','#bcbcbc','#888','#676767'))
+}
+function supply(volts) {
+  const box = new Path2D()
+  box.roundRect(-226,bottom-78,452,156,32)
+  fill(box,sheen(0,670,0,826,'#fff','#f3f3f3'))
+  stroke(box,3)
+  for(const s of [-1,1]) {
+    circle(s*189,bottom,17,'white',ink,3)
+    circle(s*189,bottom,9,ink)
+    label(s<0?'+':'−',s*189,bottom-43,36,600)
+  }
+  const a = -2.24+volts*4.48/5
+  c.save()
+  c.translate(-85,bottom+6)
+  for(let i=0;i<=10;i++) {
+    const r = -2.24+i*4.48/10
+    const tick = i%2?54:49
+    line(tick*Math.sin(r),-tick*Math.cos(r),60*Math.sin(r),-60*Math.cos(r),3,secondary)
+  }
+  circle(0,0,40,sheen(-30,-30,30,30,'white','#ddd'),ink,3)
+  line(14*Math.sin(a),-14*Math.cos(a),34*Math.sin(a),-34*Math.cos(a),6)
+  c.restore()
+  label((Math.round(volts*10)/10).toFixed(1)+' V',65,bottom,56,600)
+}
+const ramps = [[13,14.93]]
+function lead(side,dist,t) {
+  const d = 'M'+side*dist+' '+mid+' H'+side*396+
+    ' Q'+side*444+' '+mid+' '+side*444+' '+(mid+48)+' V'+(bottom-48)+
+    ' Q'+side*444+' '+bottom+' '+side*396+' '+bottom+' H'+side*189
+  const p = new Path2D(d)
+  stroke(p,12)
+  stroke(p,4,'#aaa')
+  // Electron flow is shown separately from the grouped charge marks.
+  const pathElement = document.createElementNS('http://www.w3.org/2000/svg','path')
+  pathElement.setAttribute('d',d)
+  for (const [start,end] of ramps) {
+    if(t<=start || t>=end) continue
+    const length = pathElement.getTotalLength()
+    for(let i=0;i<4;i++) {
+      const u = (t-start)/(end-start)*1.48-i*.16
+      const pos = pathElement.getPointAtLength(length*(side<0?u:1-u))
+      layer(ease(u*8)*ease((1-u)*8),()=>minus(pos.x,pos.y,1.55))
+    }
+  }
+}
+function plates(t,step,volts) {
+  const opening = step(8.72,9.85), edge = step(12,13)
+  const angle = .76+.16*opening-.92*edge
+  const dist = 20+285*opening-95*edge
+  const field = step(17,17.55)
+  const metal = step(9.48,9.88)*(1-step(10.75,11))
+  const insulator = step(10,10.38)*(1-step(10.75,11))
+  lead(-1,dist,t)
+  slab(-dist,20,angle,false)
+  layer(1-.84*edge,()=>slab(0,20,angle,true))
+  slab(dist,20,angle,false)
+  lead(1,dist,t)
+  if(t<18) supply(volts)
+  else {
+    line(-189,bottom,189,bottom,9)
+    lamp(0,bottom,.61,volts>2)
+    const u=step(18.9,19.86)
+    if(u>0&&u<1){
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path')
+      p.setAttribute('d','M210 361H444V748H-444V361H-210')
+      const pos=p.getPointAtLength(u*p.getTotalLength())
+      if(Math.abs(pos.x)>86) minus(pos.x,pos.y,2)
+    }
+  }
+  layer(1-step(8.82,9.26),()=>label('100 µF',0,50,52,600))
+  for (const side of [-1,1]) {
+    const x = side*dist
+    layer(metal,()=>label('Metal plate',x,53,41))
+    layer(insulator*(1-edge),()=>{
+      c.setLineDash([8,10])
+      line(side*97,606,side*290,606,2,hairline)
+    })
+    layer(step(13.13,13.55),()=>{
+      label(side<0?'Positive plate':'Negative plate',x,85,43,600)
+      line(x,125,x,144,3,'#aaa')
+    })
+  }
+  layer(insulator,()=>label('Insulator',0,53,41))
+  // New pairs grow together. Existing pairs retain their identities as
+  // the stack recentres, with one full mark on each plate per volt.
+  const count = Math.max(1,volts)
+  for(let i=0;i<Math.ceil(volts);i++) {
+    const y = mid+92*(i-(count-1)/2)
+    const amount = Math.min(1,volts-i)
+    layer(amount,()=>{
+      const size = 3.05*Math.sqrt(amount)
+      plus(-dist+55,y,size)
+      minus(dist-55,y,size)
+      const reach = dist-103
+      layer(field,()=>{
+        const end = reach*(2*field-1)
+        line(-reach,y,end,y,4)
+        arrow(end,y,2.7)
+      })
+    })
+  }
+  layer(field,()=>label('Electric field',0,597,39))
+}
+
+function box(x,y,w,h,r,color,width=3){
+  const p=new Path2D()
+  p.roundRect(x,y,w,h,r)
+  fill(p,color)
+  stroke(p,width)
+}
+function lamp(x,y,scale,on){
+  c.save()
+  c.translate(x,y)
+  c.scale(scale,scale)
+  box(-121,-92,242,184,39,sheen(0,-90,0,90,'#aaa','#444','#222'))
+  box(-109,-77,218,154,31,'#454545')
+  for(let i=-1;i<=1;i++){
+    const dx=i*66
+    circle(dx,0,30,'#888','#333',4)
+    circle(dx,0,23,on?'white':'#595959','#aaa')
+    if(on){
+      const g=c.createRadialGradient(dx,0,15,dx,0,80)
+      g.addColorStop(0,'#ffffffed')
+      g.addColorStop(1,'#ffffff00')
+      circle(dx,0,80,g)
+    }
+  }
+  if(on)for(const side of [-1,1])for(let i=-1;i<=1;i++)
+    line(side*148,i*38,side*190,i*55,6)
+  c.restore()
+}
+function can(x,y,value,scale=1){
+  c.save()
+  c.translate(x,y)
+  c.scale(scale,scale)
+  line(0,-178,0,178,11)
+  box(-100,-125,200,250,20,sheen(-100,0,100,0,'#282828','#696969','#444','#252525'))
+  for(const z of [-112,110])line(-95,z,95,z,5,'#aaa')
+  label('+',0,-79,45,550,'white')
+  label(value+' µF',0,0,51,600,'white')
+  label('−',0,79,45,550,'white')
+  c.restore()
+}
+// Follow charge carriers along the external path only.
+function flow(points,t){
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1], [u,v]=points[i]
+    const n=Math.ceil(Math.hypot(u-x,v-y)/135)
+    for(let k=0;k<n;k++){
+      const a=(k+(t*3)%1)/n
+      minus(x+(u-x)*a,y+(v-y)*a,1.65)
+    }
+  }
+}
+function bike(t,s){
+  const open=s(.35,.47)-s(.64,.74)+s(1.28,1.47)-s(1.86,2.04)+s(4,4.17)-s(4.68,4.9)+s(6,6.18)
+  const connected=s(3,3.62)
+  const lit=open<.45 || (connected===1 && t<7.66)
+  const bump=24*Math.sin(t*46)*open*(t<5?1:0)
+  const showCap=s(2,2.23)
+  label(t<2?'Bike light':t<5?'Bike light with a capacitor':t<6?'Battery connected':'Battery disconnected',960,72,61,600)
+  const left=400,right=1500,top=202,base=685
+  const wire=d=>stroke(new Path2D(d),10)
+  wire('M400 332V202H586 M780 202H1500V350 M1500 535V685H400V525')
+  box(335,302+bump,130,259,18,sheen(335,0,465,0,'#aaa','#eee','#999'))
+  box(370,282+bump,60,20,5,'#aaa')
+  label('+',left,348+bump,56)
+  label('3 V',left,433+bump,52,600)
+  label('−',left,514+bump,54)
+  label('Battery',left,775,44)
+  const angle=open*.52
+  line(586,top,586+194*Math.cos(angle),top+194*Math.sin(angle),13)
+  for(const x of [586,780])circle(x,top,14,'white',ink,6)
+  layer(open,()=>label('Gap',684,147,39))
+  lamp(right,442,1.31,lit)
+  label(lit?'On':'Off',right,775,48,600)
+  layer(showCap,()=>{
+    const scale=.88+.12*connected
+    layer(connected,()=>{
+      line(960,top,960,base,9)
+      for(const y of [top,base])circle(960,y,13,ink)
+    })
+    can(960,443,100,scale)
+    label('Capacitor',960,775,44)
+  })
+  if(t>=5&&t<5.85){
+    flow([[400,568],[400,685],[960,685],[960,574]],t)
+    flow([[960,310],[960,202],[400,202],[400,270]],t)
+  }
+  if(t>6.18&&lit){
+    flow([[960,580],[960,685],[1500,685],[1500,570]],t)
+    flow([[1500,310],[1500,202],[960,202],[960,305]],t)
+  }
+}
+function magnets(s){
+  const dx=214+243*s(11.15,11.86)
+  for(const side of [-1,1]){
+    const x=960+side*dx
+    box(x-204,323,408,176,14,'#eee')
+    box(x-204,323,204,176,12,ink)
+    label('N',x-102,412,72,600,'white')
+    label('S',x+102,412,72,600)
+    const end=x-side*164
+    line(x,580,end,580,6)
+    line(end,580,end+side*24,560,6)
+    line(end,580,end+side*24,600,6)
+  }
+  label('Attraction',960,663,52)
+}
+function compareLights(t,s){
+  const ms=s(23.37,24.16)+9*s(24.77,25.43)
+  const predict=t>=26
+  label(predict?'5 ms without the battery':t<23?'Same starting voltage':'Battery disconnected',960,83,60,600)
+  for(const [x,value] of [[532,10],[1388,100]]){
+    const state=bikeLight(value,ms)
+    const on=predict||state.lit
+    stroke(new Path2D('M'+(x-172)+' 350v-158h344v314h-344Z'),8)
+    can(x-172,349,value,.84)
+    lamp(x+172,349,.91,on)
+    label(value+' µF',x-172,570,47,600)
+    label(predict?'?':on?'On':'Off at '+state.limit+' ms',x+172,570,47,600)
+    layer(s(22.7,23.14),()=>{
+      const v=predict?3:state.volts
+      const w=540*(v-2)
+      box(x-270,655,540,24,12,'white')
+      if(w>1)box(x-270,655,w,24,Math.min(w/2,12),ink)
+      label('2 V',x-270,718,36)
+      label('3 V',x+270,718,36)
+      label(v.toFixed(2)+' V',x,722,48,600)
+    })
+  }
+  if(!predict)layer(s(23,23.36),()=>label('10 mA while lit    ·    '+ms.toFixed(1)+' ms elapsed',960,825,42))
+}
+let position=0
+window.draw=t=>{
+  position=t
+  const s=(a,b)=>ease((t-a)/(b-a))
+  c.fillStyle='white'
+  c.fillRect(0,0,1920,1080)
+  c.lineCap=c.lineJoin='round'
+  const inside=s(7.84,8.35), analogy=s(10.84,11.12)-s(12.12,12.55), end=s(19.84,20.2)
+  layer(1-inside,()=>bike(t,s))
+  layer(inside*(1-analogy)*(1-end),()=>{
+    c.translate(960,0)
+    plates(t,s,3*s(13,14.93)-s(18.9,19.86))
+  })
+  layer(analogy,()=>magnets(s))
+  layer(end,()=>compareLights(t,s))
+}
+window.draw(0)
+document.fonts.load('550 48px Source').then(()=>window.draw(position))
+})()
+</script>
+</html>

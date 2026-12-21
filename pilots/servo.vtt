@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.240 --> 00:00:04.595
+This little servo could steer a model car. Watch the arm on top.
+
+00:00:04.595 --> 00:00:09.223
+If we keep sending the same command, will the arm keep turning?
+
+00:00:09.223 --> 00:00:12.767
+It turns to the requested position, then holds there.
+
+00:00:12.767 --> 00:00:16.867
+Look under the arm. A tiny motor spins the smallest gear.
+
+00:00:16.867 --> 00:00:21.457
+The gears trade speed for turning force. The big gear turns the arm.
+
+00:00:21.457 --> 00:00:25.449
+A sensor on that same shaft tells the servo where the arm is.
+
+00:00:25.449 --> 00:00:29.570
+The servo drives the motor until the arm reaches its target.
+
+00:00:29.570 --> 00:00:33.797
+So how do we tell it where to stop? Start with both power sources off.
+
+00:00:33.797 --> 00:00:40.094
+Check the wire colors on your servo. Here, red goes to a separate 4.8 volt supply.
+
+00:00:40.094 --> 00:00:45.324
+Brown goes to supply negative. Orange carries the command from pin eighteen.
+
+00:00:45.324 --> 00:00:50.570
+One connection is missing. Can the servo read the signal reliably?
+
+00:00:50.570 --> 00:00:55.693
+Join the two grounds. Now both devices measure voltage from the same zero.
+
+00:00:55.693 --> 00:00:59.323
+Switch on. A new pulse starts every twenty milliseconds.
+
+00:00:59.323 --> 00:01:03.572
+Zoom in on one pulse. Measure how long the signal stays high.
+
+00:01:03.572 --> 00:01:08.247
+Fifteen hundred microseconds puts our model arm at ninety degrees.
+
+00:01:08.247 --> 00:01:14.112
+What if the signal drops sooner, after just twelve hundred and fifty microseconds?
+
+00:01:14.112 --> 00:01:19.747
+The arm swings left to forty-five degrees. The pulses still start just as often.
+
+00:01:19.747 --> 00:01:23.740
+Stretch the pulse to seventeen hundred and fifty microseconds.
+
+00:01:23.740 --> 00:01:28.437
+Now the arm points to a hundred and thirty-five degrees. It stays there.
+
+00:01:28.437 --> 00:01:33.283
+Real servos vary. Start unloaded at fifteen hundred microseconds.
+
+00:01:33.283 --> 00:01:37.083
+Adjust in small steps and stop before the motor strains.
+
+00:01:37.083 --> 00:01:41.887
+Try sixty degrees in the model. How long should the signal stay high?

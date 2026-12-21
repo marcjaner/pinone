@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Electric current · Pin One</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2');font-weight:200 900}
+body{margin:0}canvas{display:block;width:100%;height:auto}
+</style>
+<canvas width="1920" height="1080" aria-label="Six coulombs cross a counting line. Taking twice as long halves the average current."></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+const ink='#515151', gray='#707070', pale='#dedede'
+const clamp=x=>Math.max(0,Math.min(1,x))
+const ease=x=>clamp(x)**2*(3-2*clamp(x))
+function group(alpha,draw){
+  if(alpha<=0)return
+  ctx.save();ctx.globalAlpha*=alpha;draw();ctx.restore()
+}
+function text(s,x,y,size=54,weight=500,color=ink){
+  ctx.font=weight+' '+size+'px Source'
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillStyle=color;ctx.fillText(s,x,y)
+}
+function line(x,y,a,b,w=4,color=ink){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b)
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()
+}
+function arrow(x,y,end){
+  line(x,y,end,y,7)
+  const base=end-30*Math.sign(end-x)
+  line(base,y-18,end,y,7);line(base,y+18,end,y,7)
+}
+function circle(x,y,r,fill,stroke=ink,w=4){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)
+  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()
+}
+function particle(x,y,r,minus=false){
+  circle(x,y,r,minus?ink:'white',ink,4)
+  line(x-r*.5,y,x+r*.5,y,5,minus?'white':ink)
+  if(!minus)line(x,y-r*.5,x,y+r*.5,5)
+}
+function wire(y){
+  const g=ctx.createLinearGradient(0,y-76,0,y+76)
+  for(const [p,c] of [[0,'#ddd'],[.27,'#fff'],[.65,'#fafafa'],[1,'#ddd']])g.addColorStop(p,c)
+  ctx.fillStyle=g;ctx.fillRect(150,y-76,1620,152)
+  for(const dy of [-76,76])line(150,y+dy,1770,y+dy,4,gray)
+  const fade=ctx.createLinearGradient(145,0,1775,0)
+  for(const [p,c] of [[0,'white'],[.08,'#fff0'],[.92,'#fff0'],[1,'white']])fade.addColorStop(p,c)
+  ctx.fillStyle=fade;ctx.fillRect(145,y-82,1630,164)
+}
+function lane(y,progress,gate,negative=false){
+  wire(y)
+  group(gate,()=>{
+    ctx.setLineDash([12,12]);line(960,y-115,960,y+115,5,gray)
+  })
+  for(let i=0;i<6;i++){
+    const dx=105*(6*progress-i-.5)
+    particle(960+(negative?-dx:dx),y,34,negative)
+    group(gate*(1-clamp(Math.abs(dx)/55)),()=>circle(960+dx,y,44,'#fff0',ink,3))
+  }
+}
+function clock(y,seconds,progress,showMarks=true){
+  const x=s=>360+200*s
+  line(x(0),y,x(6),y,4,pale)
+  line(x(0),y,x(seconds*progress),y,5)
+  for(let i=0;i<=6;i++){
+    line(x(i),y,x(i),y+13,3,gray);text(i+' s',x(i),y+52,39,400,gray)
+  }
+  if(showMarks) for(let j=0;j<6;j++){
+    const s=seconds*(j+.5)/6
+    if(s<=progress*seconds)line(x(s),y-44,x(s),y,8)
+  }
+  circle(x(seconds*progress),y,9,ink)
+}
+function draw(t){
+  const up=(a,b)=>ease((t-a)/(b-a))
+  const span=(a,b)=>up(a,a+.18)*(1-up(b-.18,b))
+  ctx.fillStyle='white';ctx.fillRect(0,0,1920,1080);ctx.lineCap='round'
+  if(t<1.6){
+    const u=up(1,1.6)
+    group(1-u,()=>{
+      text('Electric current',960,83,70,600)
+      text('Wire B',960,484,50)
+      lane(654,clamp(t*.45),0)
+    })
+    group(1-u,()=>lane(295,clamp(t*.9),0))
+    group(u,()=>lane(361,0,0))
+    group(1-u,()=>text('Wire A',960,176,50))
+    return
+  }
+  if(t<9){
+    const p=clamp(t-6)
+    const n=Math.floor(6*p+.5)
+    lane(361,p,up(1.7,2.25))
+    group(span(1.6,3),()=>text('Counting line',960,166,55))
+    group(span(3,5),()=>{
+      text('1 coulomb',960,104,61,550)
+      text('1 C',960,180,51,400,gray)
+      line(942,222,911,310,3,gray)
+      circle(907.5,361,44,'#fff0',ink,3)
+      group(up(4.2,4.6),()=>{
+        particle(642,660,34,true)
+        text('One electron',950,661,50)
+        text('−1.60 × 10⁻¹⁹ C',1320,661,48)
+      })
+    })
+    group(up(5,5.3),()=>{
+      text(n+' C',960,148,77,550)
+      clock(578,3,p)
+      group(up(7,7.44),()=>text('6 C   ÷   3 s   =   2 C/s'+(t>=8.33?'   =   2 A':''),960,771,63))
+    })
+    return
+  }
+  if(t<14){
+    const u=up(9,9.52)
+    const elapsed=6*clamp((t-11)/1.44)
+    for(const [i,d] of [3,6].entries()){
+      const y=i?596:361-174*u
+      const p=t<9.3?1:Math.min(1,elapsed/d)
+      group(i?up(9.46,9.87):1-span(9.04,9.56),()=>{
+        lane(y,p,0.65)
+        group(i?1:1-up(12.8,13),()=>clock(y+217-67*u,d,p))
+        const count=t<11?6:Math.floor(6*p+.5)
+        const result=t>=12.45?'   =   '+(6/d)+' A':''
+        text(t<12.45 ? d+' s interval' : count+' C   /   '+d+' s'+result,960,y-151,52,550)
+      })
+    }
+    group(up(13,13.28),()=>{
+      ctx.fillStyle='white';ctx.fillRect(0,290,1920,122)
+      text('Average current  =  charge transferred  ÷  elapsed time',960,350,52,550)
+    })
+    return
+  }
+  if(t<18){
+    const flipped=t>=16
+    const p=flipped?clamp((t-16)/2):clamp((t-14)/2)
+    lane(424,p,0,flipped)
+    group(up(14.1,14.4),()=>{
+      text('Conventional current',960,135,58,550)
+      arrow(500,247,1420)
+    })
+    group(up(16,16.3),()=>{
+      arrow(1420,605,500)
+      text('Electron drift in a metal',960,709,55)
+    })
+    return
+  }
+  text('Average current',960,110,66,550)
+  lane(321,clamp((t-18)*1.5),1)
+  clock(521,2,clamp((t-18)*1.5))
+  text('6 C   ÷   2 s   =   ? A',960,736,68,550)
+}
+window.draw=draw
+draw(0)
+</script></html>

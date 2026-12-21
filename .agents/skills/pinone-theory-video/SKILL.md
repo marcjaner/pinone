@@ -16,6 +16,10 @@ Write the question the viewer should be able to answer after watching. Pick one 
 - Change one variable. Build the equation from visible quantities and define symbols and units before relying on them. State any simplifying assumption that affects the result.
 - Give the viewer time to predict a new case before revealing it. Return to the opening event and answer the question. Leave a different value or arrangement for the learner to test.
 
+## Check the intuition
+
+When the lesson introduces a component, give the viewer a reason to want it before asking for a calculation. Show a familiar failure, name the component and explain in plain language what it does. Replay the same event with the component in place. Explain the mechanism behind the difference, then show a limit. For example, a capacitor keeps a bike light on through a brief battery interruption. A longer interruption shows why the stored energy matters. Make the experiment test that outcome.
+
 ## Produce and check
 
 Use the production workflow in pilots/README.md. Reuse shared SVG helpers and the local Source Sans font. Keep the white background and graphite palette. Use motion to track causes and consequences. Avoid generic introductions, hype, and commentary that merely reports a camera move.

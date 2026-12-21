@@ -1,0 +1,22 @@
+[
+[0,"Two wires carry the same amount of charge. Can one carry twice the current?"],
+[1,"To find out, we need a clock and a place to count."],
+[2,"Imagine a line across this wire. We’ll count the charge that passes it."],
+[3,"Charge is measured in coulombs. Each plus sign here stands for one coulomb."],
+[4,"These are counting units. A single electron carries a tiny fraction of that charge."],
+[5,"Ready? Watch the marks appear below the wire."],
+[6,"In three seconds, six coulombs cross the line."],
+[7,"Spread those six coulombs over three seconds. That gives us two coulombs per second."],
+[8,"One coulomb per second is one ampere, or one amp. So this current is two amps."],
+[9,"Keep the six coulombs. This time, give them six seconds to cross."],
+[10,"Will the current double, stay the same, or fall by half?"],
+[11,"Watch the two wires together. The top one finishes first."],
+[12,"The lower wire takes twice as long. Its average current is just one amp."],
+[13,"That’s why we divide the charge that crossed by the time it took."],
+[14,"There’s a detail about direction. Our plus signs moved to the right."],
+[15,"That arrow shows conventional current, the direction positive charge would move."],
+[16,"In a metal wire, the electrons are negative. They drift the other way."],
+[17,"So the arrow points right even as electrons drift left."],
+[18,"Try a new interval. If six coulombs pass in two seconds, how many amps is that?"],
+[19,""]
+]

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pin One · SG90 servo</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900}
+html,body{margin:0;background:white;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas width="1920" height="1080" aria-label="An SG90 with an offset arm, reduction gears and shaft sensor. The ESP32 and servo supply share ground. At a fixed 20 ms period, model pulses of 1250, 1500 and 1750 microseconds select 45, 90 and 135 degrees."></canvas>
+<script src="../files/three/build/three.min.js"></script>
+<script src="../new-models.js"></script>
+<script src="servo-model.js"></script>
+<script>
+'use strict'
+const c=document.querySelector('canvas').getContext('2d')
+const ink='#515151', secondary='#707070', hairline='#dedede', white='#fff'
+const pi=Math.PI, rad=pi/180
+const mix=(a,b,k)=>a+(b-a)*k
+function layer(alpha,paint){
+  if(alpha<=0)return
+  c.save()
+  c.globalAlpha*=alpha
+  paint()
+  c.restore()
+}
+function label(text,x,y,size=36,align='center',color=ink,weight=550){
+  c.font=weight+' '+size+'px Source'
+  c.textAlign=align
+  c.textBaseline='middle'
+  c.fillStyle=color
+  c.fillText(text,x,y)
+}
+function paint(path,fill,edge,width){
+  if(fill){c.fillStyle=fill;c.fill(path,'evenodd')}
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke(path)}
+}
+function line(points,color=ink,width=3){
+  const p=new Path2D()
+  points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y))
+  paint(p,null,color,width)
+}
+function circle(x,y,r,fill,edge,width=1){
+  const p=new Path2D()
+  p.arc(x,y,r,0,2*pi)
+  paint(p,fill,edge,width)
+}
+function rect(x,y,w,h,r,fill,edge,width=1){
+  const p=new Path2D()
+  p.roundRect(x,y,w,h,r)
+  paint(p,fill,edge,width)
+}
+function shade(x,y,u,v,...colors){
+  const g=c.createLinearGradient(x,y,u,v)
+  colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s))
+  return g
+}
+function leader([x,y],endX,endY,text){
+  const d=Math.sign(endX-x)
+  line([[x,y],[x+d*Math.abs(y-endY)*.65,endY],[endX,endY]],secondary,2.5)
+  circle(x,y,7,ink,white,2)
+  label(text,endX+d*17,endY,39,d>0?'left':'right')
+}
+
+const model=servoModel(THREE)
+function servo(t,e,angle,cut,wiring,scope){
+  const s=2.49+.26*cut-.57*wiring-.20*scope
+  const x=867-115*cut+612*wiring-443*scope
+  const y=309+35*cut+74*wiring+205*scope
+  const tilt=(.86-.21*cut)*(1-scope)
+  const yaw=(-.34+.23*cut)*(1-scope)
+  const {image,project:point}=model(x,y,s,tilt,yaw,angle,cut)
+  // Keep the three contacts in signal, supply, return order as the plug moves.
+  const plugX=mix(x-222*s+48*cut,960,wiring)+224*scope
+  const plugY=mix(point(0,0,-76)[1]+28*s,392,wiring)+194*scope
+  for(let i=-1;i<=1;i++){
+    const [a,b]=point(-48+12*cut,-10+i*7,-76)
+    const p=new Path2D()
+    p.moveTo(a,b)
+    p.bezierCurveTo(a-98*s,b-33*s+i*16,a-58*s,plugY+i*19,plugX+87,plugY+i*19)
+    paint(p,null,'#333',6*s)
+    paint(p,null,['#868686','#dedede','#555'][i+1],4.7*s)
+  }
+  rect(plugX,plugY-31,98,62,6,shade(0,plugY-31,0,plugY+31,'#646464','#303030','#222'))
+  for(let i=-1;i<=1;i++){
+    rect(plugX+12,plugY+19*i-6,32,12,2,'#191919')
+    rect(plugX+15,plugY+19*i-3,21,6,1,'#bbb')
+    line([[plugX+77,plugY+19*i],[plugX+95,plugY+19*i]],'#777',3)
+  }
+  c.drawImage(image,0,0)
+  layer(cut,()=>{
+    leader(point(102,32,-21),1370,618,'Motor')
+    layer(e(3.72,4.14),()=>leader(point(-31,-22,76),367,233,'Output gear'))
+    layer(e(4.85,5.25),()=>leader(point(-17,28,-6),500,821,'Position sensor'))
+  })
+  return [x,y,point]
+}
+
+function connections(e){
+  const on=e(11.92,12.08)
+  const signal=e(9.4,9.92), power=e(8.18,8.85), ground=e(9,9.38)
+  function wire(points,k){
+    if(!k)return
+    const p=new Path2D()
+    let length=0
+    points.forEach(([x,y],i)=>{
+      if(i){
+        p.lineTo(x,y)
+        length+=Math.hypot(x-points[i-1][0],y-points[i-1][1])
+      }else p.moveTo(x,y)
+    })
+    layer(1,()=>{
+      c.setLineDash([length*k,length+1])
+      paint(p,null,ink,6)
+    })
+    if(k===1)circle(...points.at(-1),8,ink)
+  }
+  const link=e(11.04,11.58)
+  label(on>.5?'Power on':'Power off',145,90,44,'left',ink,650)
+  rect(145,167,273,217,15,'#f6f6f6',ink,3)
+  label('ESP32',172,206,40,'left',ink,680)
+  label('GPIO18',388,266,34,'right')
+  label('GND',388,340,34,'right')
+  label('USB',110,268,30,'right')
+  rect(131,248,26,40,4,'#aaa',ink,2)
+  rect(145,420,273,217,15,'#f6f6f6',ink,3)
+  label('−',387,461,48,'right')
+  label('4.8 V',171,520,48,'left',ink,650)
+  label('Regulated',173,569,32,'left',secondary)
+  label('+',387,590,44,'right')
+  for(const yy of [266,340,461,590])circle(418,yy,8,white,ink,3)
+  wire([[960,392],[850,392],[850,590],[418,590]],power)
+  // A white break distinguishes the crossing from the joined return at x=545.
+  if(ground>.045)line([[850,449],[850,473]],white,10)
+  wire([[960,411],[889,411],[889,461],[418,461]],ground)
+  wire([[960,373],[805,373],[805,266],[418,266]],signal)
+  wire([[418,340],[545,340],[545,461]],link)
+  layer(power,()=>label('Red',668,555,34))
+  layer(ground,()=>label('Brown',666,428,34))
+  layer(signal,()=>label('Orange',666,232,34))
+  layer(e(10,10.32)*(1-link),()=>{
+    circle(418,340,22,null,secondary,2.5)
+    label('?',487,340,46)
+  })
+  layer(link,()=>label('0 V',509,402,32,'right'))
+  layer(e(7.85,8.2),()=>label('Supply rated for stall current',145,705,33,'left'))
+  layer(e(9.25,9.6),()=>label('Check that the servo accepts a 3.3 V signal',145,764,33,'left'))
+}
+
+// The period strip stays at full scale while the lower trace magnifies its first pulse.
+function timing(t,e,x,y,angle,pulse){
+  const zoom=e(13,13.85), quiz=e(20.8,21.15)
+  const r=324
+  function polar(deg,radius){
+    return [x-radius*Math.cos(deg*rad),y-radius*Math.sin(deg*rad)]
+  }
+  const arc=new Path2D()
+  arc.arc(x,y,r,pi+25*rad,2*pi-25*rad)
+  paint(arc,null,'#aaa',2.5)
+  for(let i=25;i<=155;i+=5){
+    const major=i%45===0
+    line([polar(i,r),polar(i,r+(major?20:i%15===0?12:6))],major?ink:'#aaa',major?4:2)
+  }
+  // The case obscures the ends of the semicircle, so name only the upper marks.
+  for(const a of [45,90,135])label(a+'°',...polar(a,385),34)
+  const shown=angle
+  line([polar(shown,277),polar(shown,r+12)],ink,5)
+  circle(...polar(shown,r),9,ink)
+  label('Model angle',490,705,34,'center',secondary)
+  label(Math.round(shown)+'°',490,773,76,'center',ink,620)
+
+  const start=997, end=1717, span=end-start
+  const high=mix(370,196,zoom),low=mix(528,278,zoom)
+  const width=span*pulse/20000
+  function measure(a,b,y,text){
+    line([[a,y-11],[a,y+11],[a,y],[b,y],[b,y-11],[b,y+11]],secondary,2.5)
+    label(text,(a+b)/2,y-39,39)
+  }
+  layer(1-quiz,()=>{
+    measure(start,end,high-53,'20 ms')
+    line([[start-50,low],[start,low],[start,high],[start+width,high],
+      [start+width,low],[end,low],[end,high],[end+width,high],[end+width,low],[1830,low]],ink,6)
+    layer(1-zoom,()=>{
+      label('0 ms',start,low+53,34)
+      label('20 ms',end,low+53,34)
+      label('GPIO18',start-50,high-105,38,'left')
+    })
+  })
+  layer(zoom*(1-quiz),()=>{
+    const a=start+span/8
+    rect(start-10,high-19,a-start+20,low-high+37,8,null,'#aaa',2)
+    line([[start-10,low+18],[start,422]],hairline,2.5)
+    line([[a+10,low+18],[end,422]],hairline,2.5)
+  })
+  const edge=start+span*pulse/2500
+  const top=473,base=650
+  for(let j=0;j<=5;j++){
+    const u=start+span*j/5
+    line([[u,top-12],[u,base+12]],hairline,2)
+    label(j/2+(j===5?' ms':''),u,base+47,32)
+  }
+  label('High',start-75,top,32,'right',secondary)
+  label('Low',start-75,base,32,'right',secondary)
+  layer(1-quiz,()=>{
+    rect(start,top,edge-start,base-top,0,'rgba(81,81,81,.07)')
+    line([[start-47,base],[start,base],[start,top],[edge,top],[edge,base],[end+46,base]],ink,6)
+    measure(start,edge,top-36,Math.round(pulse)+' µs')
+    circle(edge,top,8,ink)
+    layer(e(15.15,15.55)*(1-e(16.3,16.75)),()=>{
+      c.setLineDash([8,10])
+      line([[start+span*.6,top],[start+span*.6,base]],secondary,3)
+    })
+    layer(e(19,19.5),()=>label('Actual travel varies by servo',1357,798,35))
+  })
+  layer(quiz,()=>{
+    label('60°',1357,211,85,'center',ink,620)
+    label('How many microseconds?',1357,308,46)
+    line([[start-47,base],[start,base],[start,top],[start+80,top]],ink,6)
+    line([[end-80,base],[end+46,base]],ink,6)
+    label('?',1357,560,73)
+  })
+}
+
+let lastPosition=0
+window.draw=function(t){
+  lastPosition=t
+  function e(a,b){
+    const f=Math.min(1,Math.max(0,(t-a)/(b-a)))
+    return f*f*(3-2*f)
+  }
+  c.save()
+  c.fillStyle=white;c.fillRect(0,0,1920,1080)
+  c.beginPath();c.rect(0,0,1920,876);c.clip()
+  c.lineJoin='round';c.lineCap='round'
+  const cut=e(2.85,3.54)-e(6.72,7.23)
+  const wiring=e(7.17,7.93)-e(12.16,12.86)
+  const scope=e(12.16,12.86)
+  const angle=55+65*e(2,2.46)-61*e(3.47,4.91)+31*e(6.14,6.83)
+    -45*e(16,16.55)+90*e(17.59,18.16)-45*e(19.45,19.9)-30*e(20.8,21.15)
+  const pulse=1500-250*e(15.43,15.89)+500*e(17.12,17.6)-250*e(19.19,19.45)
+  const [x,y,point]=servo(t,e,angle,cut,wiring,scope)
+  layer(e(.74,1.08)-e(2.58,2.9),()=>{
+    const arc=Array.from({length:66},(_,i)=>point(131*Math.sin((i-35)*rad),-131*Math.cos((i-35)*rad),105))
+    line(arc,'#999',3)
+    const [u,v]=arc.at(-1)
+    circle(u,v,10,ink)
+    label('Target',u+26,v,37,'left')
+  })
+  layer(e(5.76,6.08)-e(6.75,7.02),()=>{
+    const [u,v]=point(0,-126,105)
+    circle(u,v,10,ink)
+    label('Target',u+28,v,36,'left')
+  })
+  layer(e(7.8,8.02)-e(12.1,12.22),()=>connections(e))
+  layer(e(12.79,13),()=>timing(t,e,x,y,angle,pulse))
+  c.restore()
+}
+window.draw(0)
+document.fonts.load('550 36px Source').then(()=>window.draw(lastPosition))
+</script>
+</html>

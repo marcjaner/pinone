@@ -290,6 +290,7 @@ function route() {
         )
         .join("");
   else contents();
+  if (typeof mountVideo === "function") mountVideo(main, l?.id || (directory && sub));
   restoreReading();
   const refs = main.querySelector("details.references");
   if(refs) animateDisclosure(refs);
@@ -322,7 +323,7 @@ function navigateWithArrows(event) {
   if (previews) target = previews.querySelector(`[data-step="${step}"]`);
   else if (tab) target = right ? tab.nextElementSibling : tab.previousElementSibling;
   else target = main.querySelector(`footer a[rel="${right ? "next" : "prev"}"]`);
-  if (!target) return;
+  if (!target || target.id === "watch") return;
   event.preventDefault();
   if (tab || previews) target.focus({ preventScroll: true });
   target.click();

@@ -1,0 +1,117 @@
+[
+  [
+    0.24,
+    0,
+    "This little servo could steer a model car. Watch the arm on top."
+  ],
+  [
+    4.5953333333333335,
+    1,
+    "If we keep sending the same command, will the arm keep turning?"
+  ],
+  [
+    9.222666666666667,
+    2,
+    "It turns to the requested position, then holds there."
+  ],
+  [
+    12.767333333333333,
+    3,
+    "Look under the arm. A tiny motor spins the smallest gear."
+  ],
+  [
+    16.866666666666667,
+    4,
+    "The gears trade speed for turning force. The big gear turns the arm."
+  ],
+  [
+    21.456666666666667,
+    5,
+    "A sensor on that same shaft tells the servo where the arm is."
+  ],
+  [
+    25.449333333333332,
+    6,
+    "The servo drives the motor until the arm reaches its target."
+  ],
+  [
+    29.57,
+    7,
+    "So how do we tell it where to stop? Start with both power sources off."
+  ],
+  [
+    33.797333333333334,
+    8,
+    "Check the wire colors on your servo. Here, red goes to a separate 4.8 volt supply."
+  ],
+  [
+    40.094,
+    9,
+    "Brown goes to supply negative. Orange carries the command from pin eighteen."
+  ],
+  [
+    45.324,
+    10,
+    "One connection is missing. Can the servo read the signal reliably?"
+  ],
+  [
+    50.57,
+    11,
+    "Join the two grounds. Now both devices measure voltage from the same zero."
+  ],
+  [
+    55.693333333333335,
+    12,
+    "Switch on. A new pulse starts every twenty milliseconds."
+  ],
+  [
+    59.32333333333333,
+    13,
+    "Zoom in on one pulse. Measure how long the signal stays high."
+  ],
+  [
+    63.572,
+    14,
+    "Fifteen hundred microseconds puts our model arm at ninety degrees."
+  ],
+  [
+    68.24733333333333,
+    15,
+    "What if the signal drops sooner, after just twelve hundred and fifty microseconds?"
+  ],
+  [
+    74.112,
+    16,
+    "The arm swings left to forty-five degrees. The pulses still start just as often."
+  ],
+  [
+    79.74733333333333,
+    17,
+    "Stretch the pulse to seventeen hundred and fifty microseconds."
+  ],
+  [
+    83.74,
+    18,
+    "Now the arm points to a hundred and thirty-five degrees. It stays there."
+  ],
+  [
+    88.43666666666667,
+    19,
+    "Real servos vary. Start unloaded at fifteen hundred microseconds."
+  ],
+  [
+    93.28266666666667,
+    20,
+    "Adjust in small steps and stop before the motor strains."
+  ],
+  [
+    97.08333333333333,
+    21,
+    "Try sixty degrees in the model. How long should the signal stay high?"
+  ],
+  [
+    101.88733333333333,
+    22,
+    ""
+  ]
+]

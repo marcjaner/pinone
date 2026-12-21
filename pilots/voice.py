@@ -26,10 +26,10 @@ for name in sys.argv[2:]:
         chunks.append(audio)
         position += len(audio)
         end = position/rate
-        text = line.replace('L E D','LED').replace('three hundred and thirty ohm','330 Ω').replace('three volt','3 V')
+        text = line.replace('G N D','GND').replace('U S B','USB').replace('L E D','LED').replace('three hundred and thirty ohm','330 Ω').replace('three volt battery','3 V battery')
         shots.append([start,key,text])
         print(name,key,round(start,2),round(end-start,2),flush=True)
-        pause = 1.15 if line.endswith('?') and key in (5,18,23,25,32,63) else .43
+        pause = 1.15 if line.endswith('?') and (name not in ('charge','breadboard') or key in (5,18,23,25,32,63)) else .43
         if key == cues[-2][0]:
             pause = .9
         position += round(pause*rate)

@@ -1,0 +1,112 @@
+[
+  [
+    0.24,
+    0,
+    "This voltmeter reads three volts. What will it read if we swap the probes?"
+  ],
+  [
+    5.592666666666666,
+    1,
+    "Keep an eye on the little plus sign on the pale probe."
+  ],
+  [
+    8.988,
+    2,
+    "It touches point A. The dark probe, marked minus, touches B."
+  ],
+  [
+    13.300666666666666,
+    3,
+    "To see what the meter compares, give both points the same zero."
+  ],
+  [
+    17.336,
+    4,
+    "Each step up this scale adds one volt of electric potential."
+  ],
+  [
+    21.606,
+    5,
+    "A is five volts above zero."
+  ],
+  [
+    23.849333333333334,
+    6,
+    "B is already two volts above zero. So how far up is it from B to A?"
+  ],
+  [
+    29.543333333333333,
+    7,
+    "Count from B. One, two, three volts."
+  ],
+  [
+    32.42666666666667,
+    8,
+    "That difference in electric potential is the voltage between the points."
+  ],
+  [
+    36.952666666666666,
+    9,
+    "A volt tells us how much energy changes for each coulomb of charge."
+  ],
+  [
+    41.52133333333333,
+    10,
+    "One volt means one joule per coulomb."
+  ],
+  [
+    44.19133333333333,
+    11,
+    "So a positive charge of one coulomb gains three joules of potential energy going from B to A."
+  ],
+  [
+    51.08533333333333,
+    12,
+    "The meter starts with the potential at the plus probe."
+  ],
+  [
+    54.33133333333333,
+    13,
+    "It subtracts the potential at the minus probe. Five minus two gives three volts."
+  ],
+  [
+    59.62533333333333,
+    14,
+    "Now leave both points where they are and swap the probes."
+  ],
+  [
+    62.978,
+    15,
+    "Which number comes first this time?"
+  ],
+  [
+    66.02666666666667,
+    16,
+    "The plus probe is on B, so we start with two."
+  ],
+  [
+    69.166,
+    17,
+    "Two minus five gives negative three volts."
+  ],
+  [
+    72.32666666666667,
+    18,
+    "The gap is still three volts wide. The minus sign tells us the plus probe is lower."
+  ],
+  [
+    77.74866666666667,
+    19,
+    "Try this in the experiment. Set A to one volt and B to four."
+  ],
+  [
+    82.01866666666666,
+    20,
+    "What will the meter read? Then raise A to four volts and check again."
+  ],
+  [
+    86.652,
+    21,
+    ""
+  ]
+]

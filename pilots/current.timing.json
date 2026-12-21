@@ -1,0 +1,102 @@
+[
+  [
+    0.24,
+    0,
+    "Two wires carry the same amount of charge. Can one carry twice the current?"
+  ],
+  [
+    5.976666666666667,
+    1,
+    "To find out, we need a clock and a place to count."
+  ],
+  [
+    9.201333333333332,
+    2,
+    "Imagine a line across this wire. We’ll count the charge that passes it."
+  ],
+  [
+    13.727333333333334,
+    3,
+    "Charge is measured in coulombs. Each plus sign here stands for one coulomb."
+  ],
+  [
+    18.765333333333334,
+    4,
+    "These are counting units. A single electron carries a tiny fraction of that charge."
+  ],
+  [
+    24.592666666666666,
+    5,
+    "Ready? Watch the marks appear below the wire."
+  ],
+  [
+    27.518666666666668,
+    6,
+    "In three seconds, six coulombs cross the line."
+  ],
+  [
+    30.786,
+    7,
+    "Spread those six coulombs over three seconds. That gives us two coulombs per second."
+  ],
+  [
+    36.101333333333336,
+    8,
+    "One coulomb per second is one ampere, or one amp. So this current is two amps."
+  ],
+  [
+    41.566,
+    9,
+    "Keep the six coulombs. This time, give them six seconds to cross."
+  ],
+  [
+    45.94266666666667,
+    10,
+    "Will the current double, stay the same, or fall by half?"
+  ],
+  [
+    50.20733333333333,
+    11,
+    "Watch the two wires together. The top one finishes first."
+  ],
+  [
+    54.093333333333334,
+    12,
+    "The lower wire takes twice as long. Its average current is just one amp."
+  ],
+  [
+    59.00333333333333,
+    13,
+    "That’s why we divide the charge that crossed by the time it took."
+  ],
+  [
+    62.974666666666664,
+    14,
+    "There’s a detail about direction. Our plus signs moved to the right."
+  ],
+  [
+    67.33,
+    15,
+    "That arrow shows conventional current, the direction positive charge would move."
+  ],
+  [
+    72.56,
+    16,
+    "In a metal wire, the electrons are negative. They drift the other way."
+  ],
+  [
+    77.04333333333334,
+    17,
+    "So the arrow points right even as electrons drift left."
+  ],
+  [
+    80.92933333333333,
+    18,
+    "Try a new interval. If six coulombs pass in two seconds, how many amps is that?"
+  ],
+  [
+    86.82133333333333,
+    19,
+    ""
+  ]
+]

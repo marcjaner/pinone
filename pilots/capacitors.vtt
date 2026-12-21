@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.240 --> 00:00:04.889
+Your bike light flickers every time you hit a bump. Why?
+
+00:00:04.889 --> 00:00:09.201
+For an instant, the battery loses contact. The light goes out.
+
+00:00:09.201 --> 00:00:14.410
+This little part is a capacitor. It stores energy and can give it back quickly.
+
+00:00:14.410 --> 00:00:19.848
+Connect it across the light. Now what happens when the battery loses contact?
+
+00:00:19.848 --> 00:00:22.795
+Same bump. This time the light stays on.
+
+00:00:22.795 --> 00:00:27.193
+With the battery connected, some of its energy goes into the capacitor.
+
+00:00:27.193 --> 00:00:32.231
+When the contact opens, the capacitor supplies the light through this smaller loop.
+
+00:00:32.231 --> 00:00:35.840
+Leave the gap open long enough, and the light still goes out.
+
+00:00:35.840 --> 00:00:38.803
+So where was that energy hiding?
+
+00:00:38.803 --> 00:00:42.327
+Inside a simple capacitor are two metal plates.
+
+00:00:42.327 --> 00:00:45.210
+A thin insulating layer keeps them apart.
+
+00:00:45.210 --> 00:00:49.544
+Imagine trying to pull two magnets apart while they attract each other.
+
+00:00:49.544 --> 00:00:54.838
+It takes work to separate them. Something similar happens here with electric charge.
+
+00:00:54.838 --> 00:00:58.084
+The power supply pulls electrons off one plate,
+
+00:00:58.084 --> 00:01:00.669
+and puts just as many onto the other.
+
+00:01:00.669 --> 00:01:06.347
+That leaves one plate positive and the other negative. Opposite charges attract.
+
+00:01:06.347 --> 00:01:09.379
+The insulator blocks the shortcut straight across.
+
+00:01:09.379 --> 00:01:14.695
+The work of separating those charges is stored as energy in the electric field.
+
+00:01:14.695 --> 00:01:18.282
+Give the electrons a path around the gap, through the light,
+
+00:01:18.282 --> 00:01:22.787
+and they can move back. The light uses the energy the field gives up.
+
+00:01:22.787 --> 00:01:28.209
+How long can we keep the light on? That depends partly on the size of the capacitor.
+
+00:01:28.209 --> 00:01:33.311
+Look at the number on the case. It tells us the capacitance, measured in farads.
+
+00:01:33.311 --> 00:01:40.034
+For the same voltage, a hundred microfarads stores ten times the energy of ten microfarads.
+
+00:01:40.034 --> 00:01:45.968
+Both lights start at three volts. Watch their voltages fall as they draw the same current.
+
+00:01:45.968 --> 00:01:51.475
+Our lights switch off at two volts. The smaller capacitor gets there in one millisecond.
+
+00:01:51.475 --> 00:01:56.535
+The larger one lasts ten milliseconds. That’s enough to ride out a short bump.
+
+00:01:56.535 --> 00:02:03.344
+Try a five millisecond gap. Which capacitor will keep the light on until the battery reconnects?

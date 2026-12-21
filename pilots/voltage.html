@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Voltage · Pin One</title>
+<style>
+@font-face{font-family:Source;src:url('../files/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900}
+html,body{margin:0;background:white;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas width="1920" height="1080" aria-label="A DC voltmeter compares two points on a common potential scale. Reversing the probes changes the reading from three volts to negative three volts."></canvas>
+<script src="../figures.js"></script>
+<script>
+(() => {
+  'use strict'
+  const c = document.querySelector('canvas').getContext('2d')
+  const ink = '#515151', secondary = '#707070', hairline = '#dedede'
+  const [[,min,max,step,initialA],[,,,,initialB]] = controls.potential
+  const mix = (a,b,k) => a+(b-a)*k
+  function ease(t,a,b) {
+    const u = Math.max(0,Math.min(1,(t-a)/(b-a)))
+    return u*u*(3-2*u)
+  }
+  function layer(alpha,paint) {
+    if (alpha<=0) return
+    c.save()
+    c.globalAlpha *= alpha
+    paint()
+    c.restore()
+  }
+  function shade(x,y,u,v,...colors) {
+    const g = c.createLinearGradient(x,y,u,v)
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+    return g
+  }
+  function paintPath(p,fill,stroke,width) {
+    if (fill) { c.fillStyle=fill; c.fill(p) }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width; c.stroke(p) }
+  }
+  function box(x,y,w,h,r,fill,stroke,width=2) {
+    const p = new Path2D()
+    p.roundRect(x,y,w,h,r)
+    paintPath(p,fill,stroke,width)
+  }
+  function disc(x,y,r,fill,stroke,width=2) {
+    const p = new Path2D()
+    p.arc(x,y,r,0,Math.PI*2)
+    paintPath(p,fill,stroke,width)
+  }
+  function line(d,color=ink,width=4) {
+    paintPath(new Path2D(d),null,color,width)
+  }
+  function label(str,x,y,size,weight=550,color=ink,align='center') {
+    c.font=weight+' '+size+'px Source, sans-serif'
+    c.textAlign=align
+    c.textBaseline='middle'
+    c.fillStyle=color
+    c.fillText(str,x,y)
+  }
+
+  // Reuse the lesson's open arrowhead and positive charge mark as canvas paths.
+  function geometry(markup) {
+    const template=document.createElement('template')
+    template.innerHTML='<svg>'+markup+'</svg>'
+    const root=template.content
+    return new Path2D(root.querySelector('path').getAttribute('d'))
+  }
+  const head=geometry(circuitArrow(0,0))
+  const plus=geometry(particle(0,0,true))
+  function arrow(x,y,down) {
+    c.save()
+    c.translate(x,y)
+    c.rotate(down ? Math.PI/2 : -Math.PI/2)
+    c.scale(2.2,2.2)
+    paintPath(head,null,ink,2.5)
+    c.restore()
+  }
+
+  // The range switch stays on 20 V DC. The leads never change sockets.
+  const metal=['#888','#fefefe','#d4d4d4','#888']
+  function meter(value) {
+    c.save()
+    c.translate(122,103)
+    layer(1,()=>{
+      c.shadowColor='#0002'
+      c.shadowBlur=28
+      c.shadowOffsetY=12
+      box(0,0,500,594,57,'#777')
+    })
+    box(0,0,500,586,56,shade(0,0,500,0,'#999','#ccc','#aaa','#909090'),ink,3)
+    box(16,12,468,555,44,shade(0,0,0,565,'#fff','#eaeaea','#d7d7d7'),'#888',3)
+    for (const x of [1,480]) {
+      for(let y=230;y<=390;y+=16) box(x,y,19,7,3,'#828282')
+    }
+    box(42,40,416,179,22,'#fff')
+    box(42,36,416,179,22,ink)
+    box(51,45,398,161,15,shade(0,45,0,206,'#aaa','#ddd','#eee'),'#404040')
+    line('M380 82h42 M380 92h7m10 0h8m10 0h7',ink,3)
+    label('V',401,151,54,600)
+    if (value==='?') label('?',217,132,126,500)
+    else if (value!==null) {
+      // Seven-segment LCD with a fixed decimal point.
+      const segments=['M7 0H53','M60 7V45','M60 59V97','M7 104H53',
+                      'M0 59V97','M0 7V45','M7 52H53']
+      const digits=['012345','12','01643','01623','5612','05623','056432','012','0123456','012356']
+      const chars=Math.abs(value).toFixed(2).replace('.','')
+      if(value<0) line('M78 126h34','#353535',10)
+      disc(205,176,7,'#353535')
+      ;[130,224,303].forEach((x,i)=>{
+        c.save()
+        c.translate(x,74)
+        c.transform(1,0,-.055,1,0,0)
+        c.lineCap='butt'
+        segments.forEach((d,j)=>line(d,digits[chars[i]].includes(j)?'#353535':'#00000008',11))
+        c.restore()
+      })
+    }
+    disc(250,374,103,'#fff')
+    disc(250,370,103,'#aaa',ink,2)
+    disc(250,370,96,shade(195,266,280,465,'#808080','#444'))
+    for(let i=0;i<32;i++) {
+      c.save()
+      c.translate(250,370)
+      c.rotate(i*Math.PI/16)
+      line('M0 86v8','#999',3)
+      c.restore()
+    }
+    label('20 V',250,245,30,650)
+    label('OFF',136,286,26)
+    label('Ω',354,285,32)
+    label('V ~',392,370,29)
+    label('mA',106,370,28)
+    line('M250 264v7 M166 300l7 6 M328 303l7 -6 M358 370h10 M132 370h10',ink,4)
+    box(216,283,68,176,29,shade(216,0,284,0,'#333','#888','#555','#333'),'#444',3)
+    box(228,286,44,166,19,'#656565')
+    line('M250 296v31','white',7)
+    for (let y=360;y<431;y+=10) line('M237 '+y+'h26','#494949',4)
+    for (const [x,s] of [[121,'V Ω'],[379,'COM']]) {
+      label(s,x,469,31,650)
+      disc(x,527,35,'#f9f9f9')
+      disc(x,524,34,'#777',ink,3)
+      disc(x,524,26,'#333')
+    }
+    c.restore()
+  }
+
+  const left=1110, right=1570, middle=(left+right)/2
+  const level=v=>650-56*v
+  // Local x runs along the probe, from the steel point to the strain relief.
+  function pose(positive,u,a,b) {
+    const f=positive?u:1-u
+    const lift=Math.sin(u*Math.PI)
+    const angle=mix(2.48,.66,f)
+    const x=mix(left,right,f)
+    const y=mix(level(a),level(b),f)+(positive?-245:35)*lift
+    return {positive,x,y,angle,tailX:x+304*Math.cos(angle),tailY:y+304*Math.sin(angle)}
+  }
+  function lead({positive,tailX:x,tailY:y,angle}) {
+    const sx=positive?243:501
+    const bottom=positive?838:787
+    const bend=Math.cos(angle)*66
+    const cord='M'+sx+' 630 C'+sx+' '+bottom+' '+(sx+95)+' '+bottom+' '+(sx+268)+' '+bottom+
+      ' C'+(sx+460)+' '+bottom+' '+(x+bend*2)+' '+bottom+' '+(x+bend)+' '+Math.min(y+68,846)+
+      ' Q'+(x+bend*.42)+' '+Math.min(y+32,842)+' '+x+' '+y
+    line(cord,'#fff',23)
+    line(cord,positive?'#797979':'#373737',18)
+    line(cord,positive?'#ddd':'#595959',13)
+    line(cord,positive?'#f5f5f5':'#666',5)
+    const plug=positive?['#bbb','#fff','#bbb']:['#444','#777','#393939']
+    box(sx-20,608,40,87,18,shade(sx-20,0,sx+20,0,...plug),ink)
+    for(let y=671;y<=697;y+=7) box(sx-14,y,28,5,2,ink)
+  }
+  function probe({positive,x,y,angle},focus) {
+    c.save()
+    c.translate(x,y)
+    c.rotate(angle)
+    const shell=positive?['#bbb','#fff','#eee','#aaa']:['#383838','#727272','#555','#333']
+    const plastic=r=>shade(0,-r,0,r,...shell)
+    const body=()=>{
+      paintPath(new Path2D('M0 0L23 -6H87V6H23Z'),shade(0,-6,0,6,...metal),ink,2)
+      paintPath(new Path2D('M73 -10L126 -19V19L73 10Z'),plastic(18),ink,2)
+      box(239,-14,68,28,11,plastic(14),ink)
+      for(let i=0;i<6;i++) box(260+i*8,-15,4,30,2,ink)
+      box(121,-26,134,52,19,plastic(26),ink,3)
+      box(116,-40,15,80,7,plastic(40),ink)
+      for(let i=0;i<6;i++) line('M'+(141+i*7)+' -21v42',positive?'#aaa':'#393939',3)
+    }
+    layer(1,()=>{
+      c.shadowColor='#0002'
+      c.shadowBlur=8
+      c.shadowOffsetY=6
+      body()
+    })
+    c.translate(216,0)
+    c.rotate(-angle)
+    disc(0,0,23,positive?'white':'#444',positive?ink:'#ddd',2)
+    line('M-12 0H12'+(positive?'M0 -12V12':''),positive?ink:'white',5)
+    layer(focus,()=>disc(0,0,34+9*(1-focus),null,ink,3))
+    c.restore()
+  }
+
+  function scale(t) {
+    const base=level(0)
+    const extent=ease(t,3,3.8)
+    layer(extent,()=>{
+      line('M800 146V650H1810',ink,4)
+      label('0 V',770,base,40,550,ink,'right')
+    })
+    for(let i=min+step;i<=max;i+=step) {
+      const y=level(i)
+      layer(ease(t,3.65+i*.096,3.94+i*.096),()=>{
+        line('M788 '+y+'H800',secondary,3)
+        line('M803 '+y+'H1810',i%3?'#efefef':hairline,i%3?2:3)
+        label(String(i),763,y,35,500,secondary,'right')
+      })
+    }
+  }
+
+  function terminal(x,name,v,reveal,attention) {
+    const y=level(v)
+    layer(attention,()=>{
+      line('M804 '+y+'H'+x,secondary,3)
+      disc(x,y,39,null,secondary,3)
+    })
+    disc(x,y,25,'#eee',ink,3)
+    disc(x,y,19,shade(x-12,y-12,x+16,y+16,...metal),'#999')
+    disc(x,y,10,'#444')
+    box(x-32-53*reveal,y-90,64+106*reveal,53,10,'white')
+    label(name,x-46*reveal,y-61,49,650)
+    layer(reveal,()=>label(fmt(v)+' V',x+28,y-61,46))
+  }
+
+  function comparison(t,a,b,reversed) {
+    const from=reversed?a:b, to=reversed?b:a
+    const base=level(from), end=level(to)
+    const energy=ease(t,10.88,11.12)-ease(t,11.86,12.05)
+    const count=ease(t,7.14,7.32)+ease(t,7.42,7.6)+ease(t,7.71,7.91)
+    const tip=reversed ? mix(base,end,ease(t,16.9,17.55)) : level(b+count)
+    layer(ease(t,6.52,6.94)*(1-ease(t,18.75,19)),()=>{
+      c.save()
+      c.setLineDash([11,11])
+      line('M1139 '+level(a)+'H1340 M1541 '+level(b)+'H1340',secondary,3)
+      c.restore()
+      layer(1-energy,()=>{
+        if(Math.abs(tip-base)<2) return
+        line('M1324 '+base+'h32 M1340 '+base+'V'+tip,ink,5)
+        arrow(middle,tip,reversed)
+        for(let i=1;i<Math.abs(to-from);i++) {
+          const y=level(from+Math.sign(to-from)*i)
+          if(Math.abs(tip-base)>i*56+10) line('M1330 '+y+'h20',ink,4)
+        }
+        const n=reversed?to-from:Math.round(count)
+        if(n) {
+          const y=(tip+base)/2
+          box(1360,y-26,130,52,10,'white')
+          label((n<0?'−':'')+Math.abs(n)+' V',1370,y,46,600,ink,'left')
+        }
+      })
+      // A test charge follows the two projection lines and the measured rise.
+      layer(energy,()=>{
+        const h=ease(t,11.27,11.69)
+        const x=mix(right,middle,ease(t,11.04,11.26))-
+          (middle-left)*ease(t,11.7,11.91)
+        const y=mix(base,end,h)
+        line('M1340 '+base+'V'+end,secondary,3)
+        c.save()
+        c.translate(x,y)
+        c.scale(2.8,2.8)
+        disc(0,0,9,'white',ink,1.5)
+        paintPath(plus,null,ink,1.7)
+        c.restore()
+      })
+    })
+  }
+
+  function annotations(t,a,b) {
+    const title=(s,alpha)=>layer(alpha,()=>label(s,1305,69,57,600))
+    title('Electric potential',ease(t,3.6,4.2)-ease(t,7.8,8.1))
+    title('Potential difference',ease(t,8.1,8.5)-ease(t,9,9.28))
+    title('Energy per coulomb',ease(t,9.28,9.6)-ease(t,9.91,10.14))
+    title('1 V  =  1 J / C',ease(t,10.14,10.45)-ease(t,10.83,11))
+    const rise=Math.round(10*(initialA-initialB)*ease(t,11.27,11.69))/10
+    title('+1 C     ×     '+fmt(rise)+' V     =     '+fmt(rise)+' J',
+          ease(t,11,11.22)-ease(t,11.88,12.06))
+    const reversed=t>=15
+    const first=reversed?b:a, second=reversed?a:b
+    const difference=first-second
+    layer(ease(t,12.08,12.5)-ease(t,13.97,14.23)+ease(t,15,15.28)-ease(t,18.72,19),()=>{
+      const reveal=reversed?ease(t,16.02,16.38):1
+      const subtract=reversed?ease(t,17,17.26):ease(t,13,13.32)
+      const result=reversed?ease(t,17.47,17.77):ease(t,13.63,13.92)
+      for(const [x,positive] of [[1032,true],[1316,false]]) {
+        disc(x,70,26,positive?'white':ink,ink,3)
+        line('M'+(x-13)+' 70h26'+(positive?' M'+x+' 57v26':''),positive?ink:'white',5)
+      }
+      layer(1-reveal,()=>label('?',1124,70,55,600))
+      layer(reveal,()=>label(first+' V',1124,70,55,600))
+      label('−',1226,70,61)
+      layer(1-subtract,()=>label('?',1408,70,55,600))
+      layer(subtract,()=>label(second+' V',1408,70,55,600))
+      label('=',1510,70,55)
+      layer(result,()=>label((difference<0?'−':'')+Math.abs(difference)+' V',1632,70,55,650))
+    })
+    title('A  −  B  =  ?',ease(t,19.24,19.62))
+  }
+
+  window.draw=function(t) {
+    c.save()
+    c.fillStyle='white'
+    c.fillRect(0,0,1920,1080)
+    c.beginPath()
+    c.rect(0,0,1920,876)
+    c.clip()
+    c.lineJoin=c.lineCap='round'
+    const swap=ease(t,14.24,14.95)-ease(t,18.94,19.48)
+    const reversed=swap===1
+    // Restore the site's probe convention before changing either input.
+    const a=initialA-Math.round(4*ease(t,19.49,19.74))
+    const b=initialB+Math.round(2*ease(t,19.74,19.98))
+    const positive=pose(true,swap,a,b)
+    const negative=pose(false,swap,a,b)
+    const reading=t>=19.48?'?':swap>0&&swap<1?null:
+      reversed?(t<17.52?'?':b-a):a-b
+    meter(reading)
+    scale(t)
+    annotations(t,a,b)
+    if(t<18.95) comparison(t,a,b,t>=14.24)
+    const pulse=(start,end)=>ease(t,start,start+.24)-ease(t,end-.24,end)
+    terminal(left,'A',a,ease(t,5,5.38),pulse(2,2.5)+pulse(5,5.98)+pulse(12,12.96))
+    terminal(right,'B',b,ease(t,6,6.31),pulse(2.5,3)+pulse(6,6.85)+pulse(16,16.94))
+    lead(negative)
+    lead(positive)
+    probe(negative,pulse(2.44,3.05)+pulse(13,13.65))
+    probe(positive,pulse(.98,2.24)+pulse(12,12.98)+pulse(15.85,16.94))
+    c.restore()
+  }
+  window.draw(0)
+})()
+</script>
+</html>

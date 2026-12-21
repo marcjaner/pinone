@@ -1,0 +1,142 @@
+[
+  [
+    0.24,
+    0,
+    "Your bike light flickers every time you hit a bump. Why?"
+  ],
+  [
+    4.8886666666666665,
+    1,
+    "For an instant, the battery loses contact. The light goes out."
+  ],
+  [
+    9.201333333333332,
+    2,
+    "This little part is a capacitor. It stores energy and can give it back quickly."
+  ],
+  [
+    14.41,
+    3,
+    "Connect it across the light. Now what happens when the battery loses contact?"
+  ],
+  [
+    19.848,
+    4,
+    "Same bump. This time the light stays on."
+  ],
+  [
+    22.795333333333332,
+    5,
+    "With the battery connected, some of its energy goes into the capacitor."
+  ],
+  [
+    27.19333333333333,
+    6,
+    "When the contact opens, the capacitor supplies the light through this smaller loop."
+  ],
+  [
+    32.23133333333333,
+    7,
+    "Leave the gap open long enough, and the light still goes out."
+  ],
+  [
+    35.84,
+    8,
+    "So where was that energy hiding?"
+  ],
+  [
+    38.803333333333335,
+    9,
+    "Inside a simple capacitor are two metal plates."
+  ],
+  [
+    42.32666666666667,
+    10,
+    "A thin insulating layer keeps them apart."
+  ],
+  [
+    45.21,
+    11,
+    "Imagine trying to pull two magnets apart while they attract each other."
+  ],
+  [
+    49.544,
+    12,
+    "It takes work to separate them. Something similar happens here with electric charge."
+  ],
+  [
+    54.838,
+    13,
+    "The power supply pulls electrons off one plate,"
+  ],
+  [
+    58.084,
+    14,
+    "and puts just as many onto the other."
+  ],
+  [
+    60.66866666666667,
+    15,
+    "That leaves one plate positive and the other negative. Opposite charges attract."
+  ],
+  [
+    66.34666666666666,
+    16,
+    "The insulator blocks the shortcut straight across."
+  ],
+  [
+    69.37933333333334,
+    17,
+    "The work of separating those charges is stored as energy in the electric field."
+  ],
+  [
+    74.69466666666666,
+    18,
+    "Give the electrons a path around the gap, through the light,"
+  ],
+  [
+    78.282,
+    19,
+    "and they can move back. The light uses the energy the field gives up."
+  ],
+  [
+    82.78666666666666,
+    20,
+    "How long can we keep the light on? That depends partly on the size of the capacitor."
+  ],
+  [
+    88.20866666666667,
+    21,
+    "Look at the number on the case. It tells us the capacitance, measured in farads."
+  ],
+  [
+    93.31066666666666,
+    22,
+    "For the same voltage, a hundred microfarads stores ten times the energy of ten microfarads."
+  ],
+  [
+    100.034,
+    23,
+    "Both lights start at three volts. Watch their voltages fall as they draw the same current."
+  ],
+  [
+    105.968,
+    24,
+    "Our lights switch off at two volts. The smaller capacitor gets there in one millisecond."
+  ],
+  [
+    111.47533333333334,
+    25,
+    "The larger one lasts ten milliseconds. That’s enough to ride out a short bump."
+  ],
+  [
+    116.53466666666667,
+    26,
+    "Try a five millisecond gap. Which capacitor will keep the light on until the battery reconnects?"
+  ],
+  [
+    123.344,
+    27,
+    ""
+  ]
+]

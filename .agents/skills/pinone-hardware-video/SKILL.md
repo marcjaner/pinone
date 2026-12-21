@@ -15,6 +15,12 @@ Read GRAPHICS.md, EDITORIAL.md and pilots/README.md from the repository root. Lo
 4. Contrast a similar-looking arrangement with a different result. In Breadboard, two LED legs on one clip have zero voltage across them. Across the gap on the same numbered row they can light in the demonstrated circuit. Keep the series resistor in both cases.
 5. Finish with a fresh placement for the learner to test. Use the same coordinates and names as the interactive page.
 
+## Check the introduction and camera
+
+For a general-purpose board, show two different jobs early. Name what stays the same across them before choosing one worked circuit. A viewer who stops before the wiring should be able to say what the board is, what it connects to and what a program changes. Match the closing prediction to the page experiment.
+
+Use the site’s existing 3D geometry where available. Project the case, moving parts, surface text and callout anchors through one camera. Inspect both ends and the midpoint of every camera move. A front label must disappear as its face turns edge-on. Verify that a rotating arm stays centred on the physical shaft and agrees with any angle scale.
+
 ## Produce and check
 
 Follow pilots/README.md for the render pipeline. Use projected geometry, neutral materials and graphite emphasis. Dim unrelated features without hiding necessary connections. Time optional contact sounds to actual insertions. The existing clicks.py and mixed audio are specific to Breadboard.
