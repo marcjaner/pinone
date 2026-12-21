@@ -38,13 +38,26 @@ test('Watch loads on demand and keeps the reader and bench in place',async t=>{
     const seconds=JSON.parse(readFileSync(new URL(name+'.timing.json',import.meta.url))).at(-1)[0]
     assert.ok(Math.abs((await page.$eval('video',el=>el.duration))-seconds)<.11,name)
     assert.ok(new URL(requests.at(-1)).pathname.endsWith((base?'/videos/':'/pilots/')+name+'.mp4'))
+    await page.waitForSelector('#play-film[aria-label="Pause"] svg')
     await page.click('#play-film')
+    await page.waitForSelector('#play-film[aria-label="Play"] svg')
+    await page.click('#mute-film')
+    await page.waitForSelector('#mute-film[aria-label="Mute"] svg')
+    await page.click('#mute-film')
+    await page.waitForSelector('#mute-film[aria-label="Unmute"] svg')
+    if(name==='servo'){
+      await page.click('#expand-film')
+      await page.waitForSelector('#expand-film[aria-label="Exit full screen"] svg')
+      await page.click('#expand-film')
+      await page.waitForSelector('#expand-film[aria-label="Full screen"] svg')
+    }
     await page.$eval('#seek-film',el=>{el.value=30;el.dispatchEvent(new Event('input'))})
     await page.waitForFunction(()=>!document.querySelector('video').seeking)
     assert.ok(await page.$eval('#movie',el=>el.scrollWidth<=el.clientWidth+1))
     await page.click('#try-film')
     await page.waitForSelector('#movie article svg',{visible:true})
-    await page.keyboard.press('Escape')
+    if(hardware)await page.click('#close-film')
+    else await page.keyboard.press('Escape')
     await page.waitForFunction(()=>!document.querySelector('#movie').open&&document.querySelector('video').paused)
     assert.deepEqual(await state(),before)
     if(hardware){
