@@ -32,6 +32,8 @@ main a.term:is(:hover,:focus-visible) { background:#f0f0f0; color:#3b3b3b }
   white-space:nowrap; text-decoration:none; padding:9px 10px; font:500 15px/1.3 Source,sans-serif; border-radius:8px; color:var(--ink) }
 .passage-actions svg { margin:0; flex:none }
 .passage-actions button:first-child { color:#404040; background:#f1f1f1 }
+.explaining .passage-actions { row-gap:8px }
+.explaining .passage-actions button { background:#f7f7f7 }
 .passage-actions button:hover { background:#eee; text-decoration:none }
 @media (max-width:620px) {
   .passage-actions { flex-direction:column; flex-wrap:nowrap; align-items:stretch }
